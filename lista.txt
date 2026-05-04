@@ -1,0 +1,18 @@
+
+    Directory: D:\ArquitecturaEmpresarial\SistemaVentas\SistemaVentas
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----       26/03/2026 11:13 p. m.                assets
+d----       26/03/2026 11:13 p. m.                controllers
+d----       26/03/2026 11:13 p. m.                models
+d----       26/03/2026 11:13 p. m.                uploads
+d----       26/03/2026 11:13 p. m.                views
+-a---       09/04/2026 07:54 p. m.            398 .env
+-a---       02/03/2026 01:44 p. m.           5090 admin.php
+-a---       09/04/2026 07:54 p. m.            657 conexion.php
+-a---       09/04/2026 08:13 p. m.           1236 docker-compose.yml
+-a---       09/04/2026 08:23 p. m.            542 dockerfile
+-a---       09/04/2026 08:34 p. m.              0 lista.txt
+-a---       26/03/2026 11:31 p. m.          22073 sistemaweb.sql
+

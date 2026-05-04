@@ -1,0 +1,48 @@
+services:
+  # Base de datos MySQL
+  mysql-db:
+    image: mysql:8.0
+    container_name: php-app-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MYSQL_DATABASE: sistemaweb
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      TZ: America/Lima
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_php_data:/var/lib/mysql
+      - ./sistemaweb.sql:/docker-entrypoint-initdb.d/sistemaweb.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Aplicación PHP + Apache
+  php-web-app:
+    container_name: php-frontend-app
+    build: .
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    ports:
+      - "8081:80"
+    environment:
+      DB_HOST: mysql-db
+      DB_NAME: sistemaweb
+      DB_USER: root
+      DB_PASS: ${DB_PASSWORD}
+      TZ: America/Lima
+      DECOLECTA_TOKEN: ${DECOLECTA_TOKEN}
+    volumes:
+      - uploads_data:/var/www/html/uploads
+
+volumes:
+  mysql_php_data:
+  uploads_data:
