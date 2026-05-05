@@ -12,17 +12,68 @@ $ventaModel = new VentaModel();
 $tokenCsrf = asegurarTokenCsrf();
 
 if (isset($_GET['action'])) {
-    if ($_GET['action'] === 'buscarClienteBD') { exigirSesionJson(); $controller->buscarClienteBD($_GET['documento']); exit; }
-    if ($_GET['action'] === 'crearClienteAuto') { exigirSesionJson(); exigirPostConCsrf(); $controller->crearClienteAuto($_POST['documento'] ?? '', $_POST['nombre'] ?? ''); exit; }
-    if ($_GET['action'] === 'correlativo') { exigirSesionJson(); $controller->obtenerCorrelativo($_GET['tipo']); exit; }
-    if ($_GET['action'] === 'guardar') { exigirSesionJson(); exigirPostConCsrf(); $controller->guardarVenta($_POST); exit; }
-    if ($_GET['action'] === 'detalle') { exigirSesionJson(); $controller->obtenerDetalleVenta($_GET['id']); exit; }
-    if ($_GET['action'] === 'pagarCuota') { exigirSesionJson(); exigirPostConCsrf(); $controller->pagarCuota($_POST['id_cuota']); exit; }
-    if ($_GET['action'] === 'anular') { exigirSesionJson(); exigirPostConCsrf(); $controller->anularVenta($_POST['id'] ?? 0); exit; }
-    if ($_GET['action'] === 'obtenerVenta') { exigirSesionJson(); $controller->obtenerVenta($_GET['id']); exit; }
-    if ($_GET['action'] === 'listar') { exigirSesionJson(); header('Content-Type: application/json'); echo json_encode($controller->getVentas()); exit; }
-    if ($_GET['action'] === 'validarSupervisor') { exigirSesionJson(); exigirPostConCsrf(); $controller->validarSupervisor($_POST['clave']); exit; }
-    if ($_GET['action'] === 'guardarEdicion') { exigirSesionJson(); exigirPostConCsrf(); $controller->guardarEdicion($_POST); exit; }
+    if ($_GET['action'] === 'buscarClienteBD') {
+        exigirSesionJson();
+        $controller->buscarClienteBD($_GET['documento']);
+        exit;
+    }
+    if ($_GET['action'] === 'crearClienteAuto') {
+        exigirSesionJson();
+        exigirPostConCsrf();
+        $controller->crearClienteAuto($_POST['documento'] ?? '', $_POST['nombre'] ?? '');
+        exit;
+    }
+    if ($_GET['action'] === 'correlativo') {
+        exigirSesionJson();
+        $controller->obtenerCorrelativo($_GET['tipo']);
+        exit;
+    }
+    if ($_GET['action'] === 'guardar') {
+        exigirSesionJson();
+        exigirPostConCsrf();
+        $controller->guardarVenta($_POST);
+        exit;
+    }
+    if ($_GET['action'] === 'detalle') {
+        exigirSesionJson();
+        $controller->obtenerDetalleVenta($_GET['id']);
+        exit;
+    }
+    if ($_GET['action'] === 'pagarCuota') {
+        exigirSesionJson();
+        exigirPostConCsrf();
+        $controller->pagarCuota($_POST['id_cuota']);
+        exit;
+    }
+    if ($_GET['action'] === 'anular') {
+        exigirSesionJson();
+        exigirPostConCsrf();
+        $controller->anularVenta($_POST['id'] ?? 0);
+        exit;
+    }
+    if ($_GET['action'] === 'obtenerVenta') {
+        exigirSesionJson();
+        $controller->obtenerVenta($_GET['id']);
+        exit;
+    }
+    if ($_GET['action'] === 'listar') {
+        exigirSesionJson();
+        header('Content-Type: application/json');
+        echo json_encode($controller->getVentas());
+        exit;
+    }
+    if ($_GET['action'] === 'validarSupervisor') {
+        exigirSesionJson();
+        exigirPostConCsrf();
+        $controller->validarSupervisor($_POST['clave']);
+        exit;
+    }
+    if ($_GET['action'] === 'guardarEdicion') {
+        exigirSesionJson();
+        exigirPostConCsrf();
+        $controller->guardarEdicion($_POST);
+        exit;
+    }
 }
 
 if (!isset($ventas)) {
@@ -40,10 +91,10 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
     <hr>
     <h6><strong>Detalle</strong></h6>
     <?php foreach ($detalles as $d): ?>
-    <div style="display:flex; justify-content:space-between;">
-        <span><?= $d['cantidad'] ?> x <?= $d['nombre_producto'] ?></span>
-        <span>S/ <?= number_format($d['subtotal'], 2) ?></span>
-    </div>
+        <div style="display:flex; justify-content:space-between;">
+            <span><?= $d['cantidad'] ?> x <?= $d['nombre_producto'] ?></span>
+            <span>S/ <?= number_format($d['subtotal'], 2) ?></span>
+        </div>
     <?php endforeach; ?>
     <hr>
     <p style="font-weight:bold; display:flex; justify-content:space-between;">
@@ -63,23 +114,26 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
             <h4 class="font-weight-bold text-dark mb-0">
                 <i class="fas fa-shopping-cart text-primary mr-2"></i> Gestión de Ventas
             </h4>
-            <button id="btn-crear" class="btn btn-primary shadow-sm" style="border-radius: 8px; font-weight: 600;" data-toggle="modal" data-target="#modal-venta">
+            <button id="btn-crear" class="btn btn-primary shadow-sm" style="border-radius: 8px; font-weight: 600;"
+                data-toggle="modal" data-target="#modal-venta">
                 <i class="fas fa-plus mr-1"></i> Nueva Venta
             </button>
         </div>
-        
+
         <div class="card-body">
             <div class="d-flex justify-content-end mb-3">
                 <div class="input-group shadow-sm" style="max-width: 300px; border-radius: 8px; overflow: hidden;">
                     <div class="input-group-prepend">
                         <span class="input-group-text bg-light border-0"><i class="fas fa-search text-muted"></i></span>
                     </div>
-                    <input type="text" id="buscarVenta" class="form-control bg-light border-0" placeholder="Buscar venta..." style="box-shadow: none;">
+                    <input type="text" id="buscarVenta" class="form-control bg-light border-0"
+                        placeholder="Buscar venta..." style="box-shadow: none;">
                 </div>
             </div>
 
             <div class="table-responsive">
-                <table class="table table-hover table-borderless text-center" id="tabla-ventas" style="border-radius: 8px; overflow: hidden; min-width: 1200px;">
+                <table class="table table-hover table-borderless text-center" id="tabla-ventas"
+                    style="border-radius: 8px; overflow: hidden; min-width: 1200px;">
                     <thead class="bg-light text-muted text-uppercase" style="font-size: 0.85rem;">
                         <tr>
                             <th class="py-3">N° Doc</th>
@@ -96,94 +150,123 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                     </thead>
                     <tbody class="border-0">
                         <?php foreach ($ventas as $v): ?>
-                        <tr id="fila-venta-<?= $v['id_venta'] ?>" style="border-bottom: 1px solid #f1f5f9;">
-                            <td class="align-middle font-weight-bold text-dark">#<?= htmlspecialchars($v['nro_documento']) ?></td>
-                            <td class="align-middle text-left"><div class="text-truncate" style="max-width: 200px;"><?= htmlspecialchars($v['cliente']) ?></div></td>
-                            <td class="align-middle text-left text-muted"><div class="text-truncate" style="max-width: 150px;"><?= htmlspecialchars($v['vendedor']) ?></div></td>
-                            <td class="align-middle text-secondary"><?= htmlspecialchars($v['fecha']) ?></td>
-                            <td class="align-middle font-weight-bold text-success">S/ <?= number_format($v['total'], 2) ?></td>
-                            <td class="align-middle text-secondary"><span class="badge badge-light border border-secondary px-2 py-1"><?= htmlspecialchars($v['forma_pago']) ?></span></td>
-                            
-                            <td class="col-deuda align-middle font-weight-bold text-danger">
-                                <?php if ($v['forma_pago'] == 'CREDITO'): ?>
-                                    S/ <?= number_format($v['deuda_total'], 2) ?>
-                                <?php else: ?>
-                                    <span class="text-muted">-</span>
-                                <?php endif; ?>
-                            </td>
-
-                            <td class="col-progreso align-middle">
-                                <?php $forma = strtoupper(trim( str_replace(['Á','É','Í','Ó','Ú'], ['A','E','I','O','U'], $v['forma_pago']))); ?>
-                                <?php if ($forma === 'CREDITO'): ?>
-                                    <?php
-                                    $texto = $v['progreso_credito'] ?: '0/' . $v['num_cuotas'];
-                                    $partes = explode('/', $texto);
-                                    $pagadas = intval($partes[0] ?? 0);
-                                    $total   = intval($partes[1] ?? 0);
-                                    $porcentaje = ($total > 0) ? round(($pagadas / $total) * 100) : 0;
-                                    ?>
-                                    <div class="d-flex flex-column align-items-center" style="min-width: 100px;">
-                                        <span class="badge badge-info mb-1 text-center" style="font-size: 0.8rem; border-radius: 6px;"><?= $texto ?> Cuotas</span>
-                                        <div class="progress w-100" style="height: 6px; border-radius: 3px; background-color: #f1f5f9;">
-                                            <div class="progress-bar bg-info" role="progressbar" style="width: <?= $porcentaje ?>%; border-radius: 3px;"></div>
-                                        </div>
+                            <tr id="fila-venta-<?= $v['id_venta'] ?>" style="border-bottom: 1px solid #f1f5f9;">
+                                <td class="align-middle font-weight-bold text-dark">
+                                    #<?= htmlspecialchars($v['nro_documento']) ?></td>
+                                <td class="align-middle text-left">
+                                    <div class="text-truncate" style="max-width: 200px;">
+                                        <?= htmlspecialchars($v['cliente']) ?>
                                     </div>
-                                <?php else: ?>
-                                    <span class="text-muted">-</span>
-                                <?php endif; ?>
-                            </td>
+                                </td>
+                                <td class="align-middle text-left text-muted">
+                                    <div class="text-truncate" style="max-width: 150px;">
+                                        <?= htmlspecialchars($v['vendedor']) ?>
+                                    </div>
+                                </td>
+                                <td class="align-middle text-secondary"><?= htmlspecialchars($v['fecha']) ?></td>
+                                <td class="align-middle font-weight-bold text-success">S/
+                                    <?= number_format($v['total'], 2) ?>
+                                </td>
+                                <td class="align-middle text-secondary"><span
+                                        class="badge badge-light border border-secondary px-2 py-1"><?= htmlspecialchars($v['forma_pago']) ?></span>
+                                </td>
 
-                            <td class="col-estado align-middle">
-                                <?php if ($v['forma_pago'] === 'CONTADO'): ?>
-                                    <span class="badge badge-success px-2 py-1" style="background: #e8f5e9; color: #43a047; border-radius: 6px;">Pagada</span>
-                                <?php elseif ($v['estado_credito'] === 'ANULADA'): ?>
-                                    <span class="badge badge-danger px-2 py-1" style="background: #ffebee; color: #e53935; border-radius: 6px;">Anulada</span>
-                                <?php elseif ($v['estado_credito'] === 'PENDIENTE'): ?>
-                                    <span class="badge badge-warning px-2 py-1" style="background: #fff3cd; color: #f59e0b; border-radius: 6px;">Pendiente</span>
-                                <?php elseif ($v['estado_credito'] === 'PARCIAL'): ?>
-                                    <span class="badge badge-info px-2 py-1" style="background: #e0f2fe; color: #0284c7; border-radius: 6px;">Parcial</span>
-                                <?php elseif ($v['estado_credito'] === 'PAGADO'): ?>
-                                    <span class="badge badge-success px-2 py-1" style="background: #e8f5e9; color: #43a047; border-radius: 6px;">Pagada</span>
-                                <?php else: ?>
-                                    <span class="badge badge-light text-secondary">-</span>
-                                <?php endif; ?>
-                            </td>
-
-                            <td class="col-acciones align-middle">
-                                <div class="d-flex justify-content-center" style="gap: 5px;">
-                                    <button class="btn btn-sm btn-light text-warning btn-editar shadow-sm" style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Editar">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                    <button class="btn btn-sm btn-light text-info btn-detalle shadow-sm" style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Detalle">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-
-                                    <?php if ($v['estado_credito'] !== 'ANULADA'): ?>
-                                        <button class="btn btn-sm btn-light text-success btn-pagar shadow-sm" style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Pagar Cuota">
-                                            <i class="fas fa-dollar-sign"></i>
-                                        </button>
+                                <td class="col-deuda align-middle font-weight-bold text-danger">
+                                    <?php if ($v['forma_pago'] == 'CREDITO'): ?>
+                                        S/ <?= number_format($v['deuda_total'], 2) ?>
                                     <?php else: ?>
-                                        <button class="btn btn-sm btn-light text-muted shadow-sm" style="border-radius: 6px;" disabled>
-                                            <i class="fas fa-dollar-sign"></i>
-                                        </button>
+                                        <span class="text-muted">-</span>
                                     <?php endif; ?>
+                                </td>
 
-                                    <?php if ($v['estado_credito'] !== 'ANULADA'): ?>
-                                        <button class="btn btn-sm btn-light text-danger btn-anular shadow-sm" style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Anular">
-                                            <i class="fas fa-ban"></i>
-                                        </button>
+                                <td class="col-progreso align-middle">
+                                    <?php $forma = strtoupper(trim(str_replace(['Á', 'É', 'Í', 'Ó', 'Ú'], ['A', 'E', 'I', 'O', 'U'], $v['forma_pago']))); ?>
+                                    <?php if ($forma === 'CREDITO'): ?>
+                                        <?php
+                                        $texto = $v['progreso_credito'] ?: '0/' . $v['num_cuotas'];
+                                        $partes = explode('/', $texto);
+                                        $pagadas = intval($partes[0] ?? 0);
+                                        $total = intval($partes[1] ?? 0);
+                                        $porcentaje = ($total > 0) ? round(($pagadas / $total) * 100) : 0;
+                                        ?>
+                                        <div class="d-flex flex-column align-items-center" style="min-width: 100px;">
+                                            <span class="badge badge-info mb-1 text-center"
+                                                style="font-size: 0.8rem; border-radius: 6px;"><?= $texto ?> Cuotas</span>
+                                            <div class="progress w-100"
+                                                style="height: 6px; border-radius: 3px; background-color: #f1f5f9;">
+                                                <div class="progress-bar bg-info" role="progressbar"
+                                                    style="width: <?= $porcentaje ?>%; border-radius: 3px;"></div>
+                                            </div>
+                                        </div>
                                     <?php else: ?>
-                                        <button class="btn btn-sm btn-light text-muted shadow-sm" style="border-radius: 6px;" disabled>
-                                            <i class="fas fa-ban"></i>
-                                        </button>
+                                        <span class="text-muted">-</span>
                                     <?php endif; ?>
+                                </td>
 
-                                    <button class="btn btn-sm btn-light text-secondary btn-ticket shadow-sm" style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Imprimir Ticket">
-                                        <i class="fas fa-receipt"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                                <td class="col-estado align-middle">
+                                    <?php if ($v['forma_pago'] === 'CONTADO'): ?>
+                                        <span class="badge badge-success px-2 py-1"
+                                            style="background: #e8f5e9; color: #43a047; border-radius: 6px;">Pagada</span>
+                                    <?php elseif ($v['estado_credito'] === 'ANULADA'): ?>
+                                        <span class="badge badge-danger px-2 py-1"
+                                            style="background: #ffebee; color: #e53935; border-radius: 6px;">Anulada</span>
+                                    <?php elseif ($v['estado_credito'] === 'PENDIENTE'): ?>
+                                        <span class="badge badge-warning px-2 py-1"
+                                            style="background: #fff3cd; color: #f59e0b; border-radius: 6px;">Pendiente</span>
+                                    <?php elseif ($v['estado_credito'] === 'PARCIAL'): ?>
+                                        <span class="badge badge-info px-2 py-1"
+                                            style="background: #e0f2fe; color: #0284c7; border-radius: 6px;">Parcial</span>
+                                    <?php elseif ($v['estado_credito'] === 'PAGADO'): ?>
+                                        <span class="badge badge-success px-2 py-1"
+                                            style="background: #e8f5e9; color: #43a047; border-radius: 6px;">Pagada</span>
+                                    <?php else: ?>
+                                        <span class="badge badge-light text-secondary">-</span>
+                                    <?php endif; ?>
+                                </td>
+
+                                <td class="col-acciones align-middle">
+                                    <div class="d-flex justify-content-center" style="gap: 5px;">
+                                        <button class="btn btn-sm btn-light text-warning btn-editar shadow-sm"
+                                            style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-light text-info btn-detalle shadow-sm"
+                                            style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Detalle">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+
+                                        <?php if ($v['estado_credito'] !== 'ANULADA'): ?>
+                                            <button class="btn btn-sm btn-light text-success btn-pagar shadow-sm"
+                                                style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Pagar Cuota">
+                                                <i class="fas fa-dollar-sign"></i>
+                                            </button>
+                                        <?php else: ?>
+                                            <button class="btn btn-sm btn-light text-muted shadow-sm"
+                                                style="border-radius: 6px;" disabled>
+                                                <i class="fas fa-dollar-sign"></i>
+                                            </button>
+                                        <?php endif; ?>
+
+                                        <?php if ($v['estado_credito'] !== 'ANULADA'): ?>
+                                            <button class="btn btn-sm btn-light text-danger btn-anular shadow-sm"
+                                                style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Anular">
+                                                <i class="fas fa-ban"></i>
+                                            </button>
+                                        <?php else: ?>
+                                            <button class="btn btn-sm btn-light text-muted shadow-sm"
+                                                style="border-radius: 6px;" disabled>
+                                                <i class="fas fa-ban"></i>
+                                            </button>
+                                        <?php endif; ?>
+
+                                        <button class="btn btn-sm btn-light text-secondary btn-ticket shadow-sm"
+                                            style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>"
+                                            title="Imprimir Ticket">
+                                            <i class="fas fa-receipt"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
@@ -193,37 +276,46 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
 </div>
 
 <!-- Modal Nueva Venta — Ampliado -->
-<div class="modal fade" data-backdrop="false" id="modal-venta" tabindex="-1" aria-hidden="true" style="background-color: rgba(0,0,0,0.5);">
+<div class="modal fade" data-backdrop="false" id="modal-venta" tabindex="-1" aria-hidden="true"
+    style="background-color: rgba(0,0,0,0.5);">
     <div class="modal-dialog modal-xl modal-dialog-scrollable" style="max-width: 88%; margin: 1.5rem auto;">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; min-height: 80vh;">
+        <div class="modal-content border-0 shadow-lg"
+            style="border-radius: 16px; min-height: 80vh; min-width:fit-content;">
             <div class="modal-header border-bottom-0 pt-4 pb-0 px-4">
-                <h5 class="modal-title font-weight-bold text-dark"><i class="fas fa-shopping-basket text-primary mr-2"></i> Registrar Venta</h5>
-                <button type="button" class="close text-muted" data-dismiss="modal" style="font-size: 1.5rem;">&times;</button>
+                <h5 class="modal-title font-weight-bold text-dark"><i
+                        class="fas fa-shopping-basket text-primary mr-2"></i> Registrar Venta</h5>
+                <button type="button" class="close text-muted" data-dismiss="modal"
+                    style="font-size: 1.5rem;">&times;</button>
             </div>
             <div class="modal-body px-4 py-3">
                 <div class="row">
                     <div class="col-md-4">
-                        <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">DNI/RUC del Cliente</label>
+                        <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">DNI/RUC del
+                            Cliente</label>
                         <div class="input-group">
-                            <input type="text" id="venta-dni" class="form-control bg-light border-0" style="border-radius: 8px 0 0 8px;">
+                            <input type="text" id="venta-dni" class="form-control bg-light border-0"
+                                style="border-radius: 8px 0 0 8px;">
                             <div class="input-group-append">
                                 <button class="btn btn-info" id="btn-buscar-dni" style="border-radius: 0 8px 8px 0;">
                                     <i class="fas fa-search"></i>
                                 </button>
                             </div>
                         </div>
-                        <button class="btn btn-light text-primary btn-sm mt-2" id="btn-sin-cliente" style="border-radius: 6px; font-weight: 600;">
+                        <button class="btn btn-light text-primary btn-sm mt-2" id="btn-sin-cliente"
+                            style="border-radius: 6px; font-weight: 600;">
                             <i class="fas fa-user-slash mr-1"></i> Venta sin cliente
                         </button>
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Nombre Cliente</label>
-                        <input type="text" id="venta-nombre" class="form-control bg-light border-0" readonly style="border-radius: 8px;">
+                        <input type="text" id="venta-nombre" class="form-control bg-light border-0" readonly
+                            style="border-radius: 8px;">
                         <input type="hidden" id="venta-id-cliente">
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Vendedor</label>
-                        <input type="text" class="form-control bg-light border-0" value="<?= $_SESSION['nombre'] ?>" readonly style="border-radius: 8px;">
+                        <input type="text" class="form-control bg-light border-0" value="<?= $_SESSION['nombre'] ?>"
+                            readonly style="border-radius: 8px;">
                     </div>
                 </div>
 
@@ -232,7 +324,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                 <div class="row">
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Tipo Comprobante</label>
-                        <select id="venta-comprobante" class="form-control bg-light border-0" style="border-radius: 8px; height: 48px;">
+                        <select id="venta-comprobante" class="form-control bg-light border-0"
+                            style="border-radius: 8px; height: 48px;">
                             <option value="" selected disabled>Seleccione Comprobante</option>
                             <option value="FACTURA">Factura F001</option>
                             <option value="BOLETA">Boleta B001</option>
@@ -241,48 +334,66 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">N° Documento</label>
-                        <input type="text" id="venta-nro-doc" class="form-control bg-light border-0" readonly style="border-radius: 8px;">
+                        <input type="text" id="venta-nro-doc" class="form-control bg-light border-0" readonly
+                            style="border-radius: 8px;">
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Forma de Pago</label>
                         <div class="input-group">
-                            <select id="venta-forma" class="form-control bg-light border-0" style="border-radius: 8px; height: 48px;">
+                            <select id="venta-forma" class="form-control bg-light border-0"
+                                style="border-radius: 8px; height: 48px;">
                                 <option value="CONTADO">Contado</option>
                                 <option value="CREDITO">Crédito</option>
                             </select>
                             <div class="ml-3 d-flex align-items-center">
-                                <input type="checkbox" id="venta-credito" style="transform: scale(1.3); margin-right:8px;">
+                                <input type="checkbox" id="venta-credito"
+                                    style="transform: scale(1.3); margin-right:8px;">
                                 <label for="venta-credito" class="mb-0 text-muted font-weight-bold">¿Crédito?</label>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div id="section-credito" style="display:none; background: #f8fafc; padding: 20px; border-radius: 12px; margin-top: 20px;">
+                <div id="section-credito"
+                    style="display:none; background: #f8fafc; padding: 20px; border-radius: 12px; margin-top: 20px;">
                     <div class="row">
                         <div class="col-md-3">
                             <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Pago Inicial</label>
-                            <input type="number" id="venta-pago-inicial" class="form-control bg-white border-0 shadow-sm" value="0" style="border-radius: 8px;">
+                            <input type="number" id="venta-pago-inicial"
+                                class="form-control bg-white border-0 shadow-sm" value="0" style="border-radius: 8px;">
                         </div>
                         <div class="col-md-3">
                             <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">N° Cuotas</label>
-                            <input type="number" id="venta-cuotas" class="form-control bg-white border-0 shadow-sm" value="1" min="1" style="border-radius: 8px;">
+                            <input type="number" id="venta-cuotas" class="form-control bg-white border-0 shadow-sm"
+                                value="1" min="1" style="border-radius: 8px;">
                         </div>
                         <div class="col-md-3">
-                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Intervalo de Pago</label>
-                            <select id="venta-periodicidad" class="form-control bg-white border-0 shadow-sm" style="border-radius: 8px;">
+                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Intervalo de
+                                Pago</label>
+                            <select id="venta-periodicidad" class="form-control bg-white border-0 shadow-sm"
+                                style="border-radius: 8px;">
                                 <option value="MENSUAL">Mensual (30 días)</option>
                                 <option value="QUINCENAL">Quincenal (15 días)</option>
                                 <option value="SEMANAL">Semanal (7 días)</option>
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Fecha 1° Cuota</label>
-                            <input type="date" id="venta-fecha-inicio" class="form-control bg-white border-0 shadow-sm" style="border-radius: 8px;">
+                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Fecha 1°
+                                Cuota</label>
+                            <input type="date" id="venta-fecha-inicio" class="form-control bg-white border-0 shadow-sm"
+                                style="border-radius: 8px;">
                         </div>
                     </div>
-                    <table class="table table-borderless table-sm mt-3 text-center" id="tabla-cuotas" style="background: white; border-radius: 8px; overflow: hidden;">
-                        <thead class="bg-light text-muted"><tr><th>#</th><th>Fecha</th><th>Monto</th><th>Estado</th></tr></thead>
+                    <table class="table table-borderless table-sm mt-3 text-center" id="tabla-cuotas"
+                        style="background: white; border-radius: 8px; overflow: hidden;">
+                        <thead class="bg-light text-muted">
+                            <tr>
+                                <th>#</th>
+                                <th>Fecha</th>
+                                <th>Monto</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
                         <tbody></tbody>
                     </table>
                 </div>
@@ -290,7 +401,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                 <hr class="my-4 border-light">
 
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <button class="btn btn-info shadow-sm" id="btn-productos" style="border-radius: 8px; font-weight: 600;">
+                    <button class="btn btn-info shadow-sm" id="btn-productos"
+                        style="border-radius: 8px; font-weight: 600;">
                         <i class="fas fa-box-open mr-1"></i> Añadir Productos
                     </button>
                     <h4 class="font-weight-bold m-0 text-success">Total: S/ <span id="venta-total">0.00</span></h4>
@@ -315,24 +427,29 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                 </div>
             </div>
             <div class="modal-footer border-0 px-4 pb-4">
-                <button class="btn btn-light" data-dismiss="modal" style="border-radius: 8px; font-weight: 600; padding: 10px 20px;">Cancelar</button>
-                <button class="btn btn-primary shadow-sm" id="btn-guardar-venta" style="border-radius: 8px; font-weight: 600; padding: 10px 20px;">Guardar Venta</button>
+                <button class="btn btn-light" data-dismiss="modal"
+                    style="border-radius: 8px; font-weight: 600; padding: 10px 20px;">Cancelar</button>
+                <button class="btn btn-primary shadow-sm" id="btn-guardar-venta"
+                    style="border-radius: 8px; font-weight: 600; padding: 10px 20px;">Guardar Venta</button>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Modal Buscar Productos -->
-<div class="modal fade" id="modal-productos" data-backdrop="false" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+<div class="modal fade" id="modal-productos" data-backdrop="false" tabindex="-1"
+    style="background-color: rgba(0,0,0,0.5);">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
             <div class="modal-header border-bottom-0 pt-4 pb-0 px-4">
-                <h5 class="modal-title font-weight-bold text-dark"><i class="fas fa-search text-primary mr-2"></i> Buscar Productos</h5>
+                <h5 class="modal-title font-weight-bold text-dark"><i class="fas fa-search text-primary mr-2"></i>
+                    Buscar Productos</h5>
                 <button class="close text-muted" data-dismiss="modal" style="font-size: 1.5rem;">&times;</button>
             </div>
             <div class="modal-body px-4 py-3">
                 <div class="input-group shadow-sm mb-3" style="border-radius: 8px; overflow: hidden;">
-                    <input type="text" id="buscarProductoVenta" class="form-control bg-light border-0" placeholder="Buscar por nombre...">
+                    <input type="text" id="buscarProductoVenta" class="form-control bg-light border-0"
+                        placeholder="Buscar por nombre...">
                     <div class="input-group-append">
                         <button class="btn btn-primary border-0"><i class="fas fa-search"></i></button>
                     </div>
@@ -340,7 +457,13 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                 <div class="table-responsive" style="max-height: 40vh; overflow-y: auto;">
                     <table class="table table-hover table-borderless text-center" id="tabla-buscar-productos">
                         <thead class="bg-light text-muted" style="position: sticky; top: 0; z-index: 1;">
-                            <tr><th>ID</th><th class="text-left">Producto</th><th>Stock</th><th>Precio</th><th>Acción</th></tr>
+                            <tr>
+                                <th>ID</th>
+                                <th class="text-left">Producto</th>
+                                <th>Stock</th>
+                                <th>Precio</th>
+                                <th>Acción</th>
+                            </tr>
                         </thead>
                         <tbody></tbody>
                     </table>
@@ -351,7 +474,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
 </div>
 
 <!-- Rest of original modals kept functional but visually modernized via soft-card classes inherited -->
-<div class="modal fade" data-backdrop="false" id="modal-detalle" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+<div class="modal fade" data-backdrop="false" id="modal-detalle" tabindex="-1"
+    style="background-color: rgba(0,0,0,0.5);">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
             <div class="modal-header border-bottom-0 pt-4 pb-0 px-4">
@@ -363,7 +487,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
     </div>
 </div>
 
-<div class="modal fade" data-backdrop="false" id="modal-cuotas" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+<div class="modal fade" data-backdrop="false" id="modal-cuotas" tabindex="-1"
+    style="background-color: rgba(0,0,0,0.5);">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
             <div class="modal-header border-bottom-0 pt-4 pb-0 px-4">
@@ -374,7 +499,17 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                 <input type="hidden" id="cuotas-id-venta">
                 <div class="table-responsive">
                     <table class="table table-hover table-borderless text-center">
-                        <thead class="bg-light text-muted"><tr><th>#</th><th>Fecha</th><th>Monto</th><th>Pagado</th><th>Saldo</th><th>Estado</th><th>Acción</th></tr></thead>
+                        <thead class="bg-light text-muted">
+                            <tr>
+                                <th>#</th>
+                                <th>Fecha</th>
+                                <th>Monto</th>
+                                <th>Pagado</th>
+                                <th>Saldo</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
                         <tbody id="tabla-cuotas-body"></tbody>
                     </table>
                 </div>
@@ -388,7 +523,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
     <div class="modal-dialog modal-xl modal-venta-grande" style="max-width:95% !important;">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; padding: 20px 25px;">
             <div class="modal-header border-bottom-0">
-                <h5 class="modal-title font-weight-bold text-dark"><i class="fas fa-edit text-warning mr-2"></i> Editar Venta</h5>
+                <h5 class="modal-title font-weight-bold text-dark"><i class="fas fa-edit text-warning mr-2"></i> Editar
+                    Venta</h5>
                 <button class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body px-4 py-3">
@@ -399,11 +535,13 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                 <div class="form-row mb-3">
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Cliente</label>
-                        <input type="text" id="edit-cliente" class="form-control bg-light border-0" readonly style="border-radius: 8px;">
+                        <input type="text" id="edit-cliente" class="form-control bg-light border-0" readonly
+                            style="border-radius: 8px;">
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Vendedor</label>
-                        <input type="text" id="edit-vendedor" class="form-control bg-light border-0" readonly style="border-radius: 8px;">
+                        <input type="text" id="edit-vendedor" class="form-control bg-light border-0" readonly
+                            style="border-radius: 8px;">
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Forma de pago</label>
@@ -417,15 +555,18 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                 <div class="form-row mb-4">
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Comprobante</label>
-                        <input type="text" id="edit-comprobante" class="form-control bg-light border-0" readonly style="border-radius: 8px;">
+                        <input type="text" id="edit-comprobante" class="form-control bg-light border-0" readonly
+                            style="border-radius: 8px;">
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">N° Documento</label>
-                        <input type="text" id="edit-nro-doc" class="form-control bg-light border-0" style="border-radius: 8px;">
+                        <input type="text" id="edit-nro-doc" class="form-control bg-light border-0"
+                            style="border-radius: 8px;">
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Pago Inicial</label>
-                        <input type="number" id="edit-pago-inicial" class="form-control bg-light border-0" min="0" value="0" style="border-radius: 8px;">
+                        <input type="number" id="edit-pago-inicial" class="form-control bg-light border-0" min="0"
+                            value="0" style="border-radius: 8px;">
                     </div>
                 </div>
 
@@ -434,7 +575,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                 <!-- PRODUCTOS -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="font-weight-bold text-dark m-0" style="font-size: 1.1rem;">Productos</h5>
-                    <button class="btn btn-success btn-sm shadow-sm" id="btn-editar-agregar-producto" style="border-radius: 8px; font-weight: 600;">
+                    <button class="btn btn-success btn-sm shadow-sm" id="btn-editar-agregar-producto"
+                        style="border-radius: 8px; font-weight: 600;">
                         <i class="fas fa-plus mr-1"></i> Agregar Producto
                     </button>
                 </div>
@@ -481,10 +623,12 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
 
             </div>
             <div class="modal-footer border-0 px-4 pb-4">
-                <button class="btn btn-light" data-dismiss="modal" style="border-radius: 8px; font-weight: 600; padding: 10px 20px;">
+                <button class="btn btn-light" data-dismiss="modal"
+                    style="border-radius: 8px; font-weight: 600; padding: 10px 20px;">
                     <i class="fas fa-times mr-1"></i> Cerrar
                 </button>
-                <button class="btn btn-success shadow-sm" id="btn-guardar-edicion" style="border-radius: 8px; font-weight: 600; padding: 10px 20px;">
+                <button class="btn btn-success shadow-sm" id="btn-guardar-edicion"
+                    style="border-radius: 8px; font-weight: 600; padding: 10px 20px;">
                     <i class="fas fa-save mr-1"></i> Guardar Cambios
                 </button>
             </div>
@@ -495,25 +639,34 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
 <!-- Modal Ticket -->
 <div class="modal fade" id="modalTicket" data-backdrop="false" style="background-color: rgba(0,0,0,0.5);">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 380px;">
-        <div class="modal-content border-0 shadow-lg" id="ticketContent" style="padding:25px; font-family:'Courier New', monospace; font-size: 16px; line-height: 1.4; border-radius: 10px;">
+        <div class="modal-content border-0 shadow-lg" id="ticketContent"
+            style="padding:25px; font-family:'Courier New', monospace; font-size: 16px; line-height: 1.4; border-radius: 10px;">
         </div>
     </div>
 </div>
 
 <style>
-.modal-venta-grande .modal-content { height: 90vh !important; overflow-y: auto !important; }
-.modal-dialog-centered { display: flex; align-items: center; min-height: calc(100% - 1rem); }
+    .modal-venta-grande .modal-content {
+        height: 90vh !important;
+        overflow-y: auto !important;
+    }
+
+    .modal-dialog-centered {
+        display: flex;
+        align-items: center;
+        min-height: calc(100% - 1rem);
+    }
 </style>
 
 
 <script>
-// Prevent double binding by placing listener inside a function scope or using .off()
-$(document).off("click", ".btn-ticket").on("click", ".btn-ticket", async function(e) {
-    const id = $(this).data("id");
-    const res = await fetch(`views/ventas.php?action=ticket&id=${id}`);
-    const html = await res.text();
-    document.getElementById("ticketContent").innerHTML = html;
-    $("#modalTicket").modal("show");
-    setTimeout(() => { window.print(); }, 500);
-});
+    // Prevent double binding by placing listener inside a function scope or using .off()
+    $(document).off("click", ".btn-ticket").on("click", ".btn-ticket", async function (e) {
+        const id = $(this).data("id");
+        const res = await fetch(`views/ventas.php?action=ticket&id=${id}`);
+        const html = await res.text();
+        document.getElementById("ticketContent").innerHTML = html;
+        $("#modalTicket").modal("show");
+        setTimeout(() => { window.print(); }, 500);
+    });
 </script>
