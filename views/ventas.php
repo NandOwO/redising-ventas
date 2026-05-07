@@ -21,7 +21,7 @@ if (isset($_GET['action'])) {
         exigirSesionJson();
         exigirPostConCsrf();
         $controller->crearClienteAuto(
-            $_POST['documento'] ?? '', 
+            $_POST['documento'] ?? '',
             $_POST['nombre'] ?? '',
             $_POST['direccion'] ?? null,
             $_POST['telefono'] ?? null,
@@ -296,8 +296,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                             Cliente</label>
                         <div class="input-group">
                             <input type="text" id="venta-dni" class="form-control bg-light border-0"
-                                placeholder="DNI o RUC"
-                                style="border-radius: 8px 0 0 8px; height: 48px;">
+                                placeholder="DNI o RUC" style="border-radius: 8px 0 0 8px; height: 48px;">
                             <div class="input-group-append">
                                 <button class="btn btn-info" id="btn-buscar-dni" style="border-radius: 0 8px 8px 0;">
                                     <i class="fas fa-search"></i> Buscar
@@ -326,20 +325,24 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                 <div id="section-nuevo-cliente" class="row mt-3" style="display: none;">
                     <div class="col-md-12">
                         <div class="alert alert-info py-2" style="font-size: 0.85rem; border-radius: 8px;">
-                            <i class="fas fa-info-circle mr-2"></i> El cliente no está registrado. Complete los datos para crearlo automáticamente.
+                            <i class="fas fa-info-circle mr-2"></i> El cliente no está registrado. Complete los datos
+                            para crearlo automáticamente.
                         </div>
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.8rem;">Dirección</label>
-                        <input type="text" id="venta-nuevo-direccion" class="form-control bg-light border-0" placeholder="Dirección del cliente" style="border-radius: 8px;">
+                        <input type="text" id="venta-nuevo-direccion" class="form-control bg-light border-0"
+                            placeholder="Dirección del cliente" style="border-radius: 8px;">
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.8rem;">Teléfono</label>
-                        <input type="text" id="venta-nuevo-telefono" class="form-control bg-light border-0" placeholder="Teléfono" style="border-radius: 8px;">
+                        <input type="text" id="venta-nuevo-telefono" class="form-control bg-light border-0"
+                            placeholder="Teléfono" style="border-radius: 8px;">
                     </div>
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.8rem;">Correo (Opcional)</label>
-                        <input type="email" id="venta-nuevo-correo" class="form-control bg-light border-0" placeholder="Correo electrónico" style="border-radius: 8px;">
+                        <input type="email" id="venta-nuevo-correo" class="form-control bg-light border-0"
+                            placeholder="Correo electrónico" style="border-radius: 8px;">
                     </div>
                 </div>
 
@@ -392,7 +395,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                                 value="1" min="1" max="24" style="border-radius: 8px;">
                         </div>
                         <div class="col-md-3">
-                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Intereses (10%)</label>
+                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Intereses
+                                (10%)</label>
                             <select id="venta-intereses" class="form-control bg-white border-0 shadow-sm"
                                 style="border-radius: 8px;">
                                 <option value="SI">Sí, aplicar 10%</option>
@@ -409,7 +413,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Fecha 1° Cuota</label>
+                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Fecha 1°
+                                Cuota</label>
                             <input type="date" id="venta-fecha-inicio" class="form-control bg-white border-0 shadow-sm"
                                 style="border-radius: 8px;">
                         </div>
@@ -522,7 +527,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
 <div class="modal fade" data-backdrop="false" id="modal-cuotas" tabindex="-1"
     style="background-color: rgba(0,0,0,0.5);">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; min-width: fit-content;">
             <div class="modal-header border-bottom-0 pt-4 pb-0 px-4">
                 <h5 class="modal-title font-weight-bold text-dark">Cuotas de la Venta</h5>
                 <button class="close text-muted" data-dismiss="modal">&times;</button>
@@ -690,7 +695,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
         const id = $(this).data("id");
         const res = await fetch(`views/ventas.php?action=ticket&id=${id}`);
         const html = await res.text();
-        
+
         // Abrir ventana nueva para impresión limpia
         const printWin = window.open('', '_blank', 'width=450,height=600');
         printWin.document.write(`
