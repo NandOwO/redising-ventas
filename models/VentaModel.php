@@ -58,6 +58,16 @@ class VentaModel
         try {
             $this->pdo->beginTransaction();
 
+            // Asegurar que el cliente existe (especialmente para Público en General ID:1)
+            if ($data['id_cliente'] == 1) {
+                $checkCl = $this->pdo->prepare("SELECT id FROM clientes WHERE id = 1");
+                $checkCl->execute();
+                if ($checkCl->rowCount() === 0) {
+                    $this->pdo->prepare("INSERT INTO clientes (id, documento, nombre, estado) VALUES (1, '00000000', 'PÚBLICO EN GENERAL', 1)")->execute();
+                }
+            }
+
+
             $productos = is_string($data['productos'])
                 ? json_decode($data['productos'], true)
                 : $data['productos'];
@@ -656,6 +666,8 @@ class VentaModel
         try {
             $this->pdo->beginTransaction();
 
+
+            
             // 1. Cambiar estado de la venta
             $stmt = $this->pdo->prepare("UPDATE ventas SET estado_credito = 'ANULADA', deuda_total = 0 WHERE id_venta = ?");
             $stmt->execute([$id]);

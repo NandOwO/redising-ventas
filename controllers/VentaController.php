@@ -93,7 +93,7 @@ class VentaController
         }
 
         $venta = [
-            'id_cliente' => $data['id_cliente'],
+            'id_cliente' => $idCliente,
             'id_usuario' => $_SESSION['id_usuario'],
             'tipo_comprobante' => $data['tipo_comprobante'],
             'forma_pago' => $data['forma_pago'],
