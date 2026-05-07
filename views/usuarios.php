@@ -114,14 +114,14 @@ $perfiles = $perfilModel->obtenerActivos();
 
 <div class="content p-4 fade-in-section">
     <div class="card soft-card">
-        <div class="card-header bg-white border-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+        <div class="align-items-center d-flex justify-content-between px-4 py-4">
             <h4 class="font-weight-bold text-dark mb-0">
                 <i class="fas fa-users-cog text-primary mr-2"></i> Gestión de Usuarios
             </h4>
             <?php if ($idPerfil == 1): ?>
-            <button id="btn-crear-usuario" class="btn btn-primary shadow-sm" style="border-radius:8px;font-weight:600;">
-                <i class="fas fa-plus mr-1"></i> Nuevo Usuario
-            </button>
+                <button id="btn-crear-usuario" class="btn btn-primary shadow-sm" style="border-radius:8px;font-weight:600;">
+                    <i class="fas fa-plus mr-1"></i> Nuevo Usuario
+                </button>
             <?php endif; ?>
         </div>
 
@@ -213,18 +213,18 @@ $perfiles = $perfilModel->obtenerActivos();
                                     </td>
                                     <td class="align-middle">
                                         <?php if ($idPerfil == 1): ?>
-                                        <button class="btn btn-sm btn-light text-primary btn-editar-usuario shadow-sm mx-1"
-                                            style="border-radius:6px;" data-id="<?= $u['id_usuario'] ?>"><i
-                                                class="fas fa-edit"></i></button>
-                                        <button
-                                            class="btn btn-sm btn-light <?= $u['estado'] ? 'text-secondary' : 'text-success' ?> shadow-sm mx-1"
-                                            style="border-radius:6px;"
-                                            onclick="UsuarioCambiarEstado(<?= $u['id_usuario'] ?>,<?= $u['estado'] ?>)"><i
-                                                class="fas <?= $u['estado'] ? 'fa-ban' : 'fa-check' ?>"></i></button>
-                                        <button class="btn btn-sm btn-light text-danger shadow-sm mx-1"
-                                            style="border-radius:6px;"
-                                            onclick="UsuarioEliminar(<?= $u['id_usuario'] ?>,'<?= htmlspecialchars($u['nombre'], ENT_QUOTES) ?>')"><i
-                                                class="fas fa-trash"></i></button>
+                                            <button class="btn btn-sm btn-light text-primary btn-editar-usuario shadow-sm mx-1"
+                                                style="border-radius:6px;" data-id="<?= $u['id_usuario'] ?>"><i
+                                                    class="fas fa-edit"></i></button>
+                                            <button
+                                                class="btn btn-sm btn-light <?= $u['estado'] ? 'text-secondary' : 'text-success' ?> shadow-sm mx-1"
+                                                style="border-radius:6px;"
+                                                onclick="UsuarioCambiarEstado(<?= $u['id_usuario'] ?>,<?= $u['estado'] ?>)"><i
+                                                    class="fas <?= $u['estado'] ? 'fa-ban' : 'fa-check' ?>"></i></button>
+                                            <button class="btn btn-sm btn-light text-danger shadow-sm mx-1"
+                                                style="border-radius:6px;"
+                                                onclick="UsuarioEliminar(<?= $u['id_usuario'] ?>,'<?= htmlspecialchars($u['nombre'], ENT_QUOTES) ?>')"><i
+                                                    class="fas fa-trash"></i></button>
                                         <?php else: ?>
                                             <span class="text-muted"><i class="fas fa-lock"></i></span>
                                         <?php endif; ?>

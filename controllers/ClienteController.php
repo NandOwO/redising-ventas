@@ -118,22 +118,29 @@ class ClienteController {
         }
 
         if (strlen($documentoLimpio) === 8) {
-            // RENIEC DNI: en Perú el orden es APELLIDO_PAT APELLIDO_MAT NOMBRES
-            // Decolecta devuelve: first_name=nombres, first_last_name=ap.paterno, second_last_name=ap.materno
+            // RENIEC DNI
             $apellidoPaterno = trim($json['first_last_name']  ?? '');
             $apellidoMaterno = trim($json['second_last_name'] ?? '');
             $nombres         = trim($json['first_name']       ?? '');
-
-            // full_name también viene en formato APELLIDOS NOMBRES
             $nombreCompleto  = trim($json['full_name'] ?? "$apellidoPaterno $apellidoMaterno $nombres");
 
+            // Verificar si es empleado
+            $esEmpleado = false;
+            try {
+                $db = Conexion::conectar();
+                $st = $db->prepare("SELECT id_usuario FROM usuarios WHERE dni = ? AND estado = 1");
+                $st->execute([$documentoLimpio]);
+                if ($st->rowCount() > 0) $esEmpleado = true;
+            } catch (Exception $e) {}
+
             echo json_encode([
-                'exito'     => true,
-                'documento' => $documentoLimpio,
-                'nombre'    => $nombreCompleto,   // Para clientes (campo único)
-                'nombres'   => $nombres,           // Para usuarios (campo separado)
-                'apellidos' => trim("$apellidoPaterno $apellidoMaterno"),
-                'tipo'      => 'DNI',
+                'exito'       => true,
+                'documento'   => $documentoLimpio,
+                'nombre'      => $nombreCompleto,
+                'nombres'     => $nombres,
+                'apellidos'   => trim("$apellidoPaterno $apellidoMaterno"),
+                'tipo'        => 'DNI',
+                'es_empleado' => $esEmpleado
             ]);
             exit;
         }

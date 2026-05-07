@@ -13,6 +13,13 @@ RUN a2enmod rewrite headers
 # Suprimir advertencia AH00558
 RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
+# Optimización de PHP
+RUN echo "memory_limit = 512M" > /usr/local/etc/php/conf.d/docker-php-memlimit.ini \
+    && echo "upload_max_filesize = 128M" >> /usr/local/etc/php/conf.d/docker-php-memlimit.ini \
+    && echo "post_max_size = 128M" >> /usr/local/etc/php/conf.d/docker-php-memlimit.ini \
+    && echo "max_execution_time = 300" >> /usr/local/etc/php/conf.d/docker-php-memlimit.ini
+
+
 # Configuración de Apache con AllowOverride All
 COPY 000-default.conf /etc/apache2/sites-available/000-default.conf
 

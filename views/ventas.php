@@ -116,7 +116,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
 
 <div class="content p-4 fade-in-section">
     <div class="card soft-card">
-        <div class="card-header bg-white border-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+        <div class="align-items-center d-flex justify-content-between px-4 py-4">
             <h4 class="font-weight-bold text-dark mb-0">
                 <i class="fas fa-shopping-cart text-primary mr-2"></i> Gestión de Ventas
             </h4>

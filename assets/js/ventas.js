@@ -6,6 +6,7 @@ if (!window.ventasJsLoaded) {
     let cuotasGlobal = [];
     modoEdicion = false;
     productosEditar = [];
+    let esEmpleado = false;
 
 
     document.getElementById("venta-cuotas").addEventListener("input", function() {
@@ -227,12 +228,18 @@ if (!window.ventasJsLoaded) {
             if (dataBD.exito && dataBD.cliente) {
                 document.getElementById("venta-nombre").value = dataBD.cliente.nombre_completo;
                 document.getElementById("venta-id-cliente").value = dataBD.cliente.id_cliente;
-
-                toast("Cliente encontrado en la base de datos", "success");
+                
+                esEmpleado = dataBD.cliente.es_empleado || false;
+                if (esEmpleado) {
+                    toast("Empleado detectado: Se aplicará 5% de descuento", "info");
+                } else {
+                    toast("Cliente encontrado en la base de datos", "success");
+                }
 
                 icon.classList.remove("fa-spin");
                 icon.classList.replace("fa-spinner", "fa-search");
                 btn.disabled = false;
+                renderTablaProductos();
                 return;
             }
 
@@ -245,11 +252,13 @@ if (!window.ventasJsLoaded) {
                 document.getElementById("section-nuevo-cliente").style.display = "flex";
                 document.getElementById("venta-nombre").value = "";
                 document.getElementById("venta-id-cliente").value = "";
+                esEmpleado = false;
                 toast("Cliente no encontrado, por favor regístrelo", "info");
                 
                 icon.classList.remove("fa-spin");
                 icon.classList.replace("fa-spinner", "fa-search");
                 btn.disabled = false;
+                renderTablaProductos();
                 return;
             }
 
@@ -258,11 +267,18 @@ if (!window.ventasJsLoaded) {
             document.getElementById("venta-nombre").value = nombre;
             document.getElementById("venta-id-cliente").value = ""; // Se creará al guardar
             document.getElementById("section-nuevo-cliente").style.display = "flex";
-            toast("Cliente encontrado en RENIEC/SUNAT, complete los datos", "success");
+            
+            esEmpleado = json.es_empleado || false;
+            if (esEmpleado) {
+                toast("Empleado detectado: Se aplicará 5% de descuento", "info");
+            } else {
+                toast("Cliente encontrado en RENIEC/SUNAT, complete los datos", "success");
+            }
             
             icon.classList.remove("fa-spin");
             icon.classList.replace("fa-spinner", "fa-search");
             btn.disabled = false;
+            renderTablaProductos();
             return;
         } catch (error) {
             console.log(error);
@@ -465,8 +481,8 @@ if (!window.ventasJsLoaded) {
             stock: stockNum,
             cantidad: 1,
             precio_unitario: parseFloat(precio),
-            descuento: 0,
-            subtotal: parseFloat(precio)
+            descuento: esEmpleado ? (parseFloat(precio) * 0.05) : 0,
+            subtotal: 0 // Se calcula en render
         };
 
         if (modoEdicion) {
@@ -498,7 +514,12 @@ if (!window.ventasJsLoaded) {
         console.log("Renderizando tabla. Productos en lista:", productosVenta.length);
 
         productosVenta.forEach((p, i) => {
-            let subtotal = (parseFloat(p.cantidad) * parseFloat(p.precio_unitario)) - parseFloat(p.descuento || 0);
+            // Recalcular descuento de empleado si es necesario
+            if (esEmpleado && (!p.descuento || p.descuento === 0)) {
+                p.descuento = p.precio_unitario * 0.05;
+            }
+
+            let subtotal = (parseFloat(p.precio_unitario) - parseFloat(p.descuento || 0)) * parseFloat(p.cantidad);
             p.subtotal = subtotal;
             runningTotal += subtotal;
 
@@ -1641,7 +1662,24 @@ document.addEventListener("click", function (e) {
         renderTablaEditarProductos();
     }
 });
+    document.getElementById("buscarProductoVenta")?.addEventListener("input", function() {
+        const query = this.value.toLowerCase().trim();
+        const filas = document.querySelectorAll("#tabla-buscar-productos tbody tr");
+        
+        filas.forEach(f => {
+            const idCell = f.cells[0];
+            const nombreCell = f.cells[1];
+            if (!idCell || !nombreCell) return;
 
-
+            const id = idCell.innerText.toLowerCase();
+            const nombre = nombreCell.innerText.toLowerCase();
+            
+            if (id.includes(query) || nombre.includes(query)) {
+                f.style.display = "";
+            } else {
+                f.style.display = "none";
+            }
+        });
+    });
 
 } // end if

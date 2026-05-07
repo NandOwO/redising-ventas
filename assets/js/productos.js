@@ -4,7 +4,13 @@ if (!window.productosJsLoaded) {
 $(document).off("click", "#btn-crear-producto").on("click", "#btn-crear-producto", function() {
     document.getElementById("form-producto").reset();
     document.getElementById("producto-id").value = "";
-    document.getElementById("imagen-preview").style.display = "none";
+    
+    // Reset imagen
+    document.getElementById("imagen-preview").src = "assets/img/default_perfume.png";
+    document.getElementById("wrapper-imagen-local").style.display = "block";
+    document.getElementById("wrapper-imagen-web").style.display = "none";
+    $('input[name="tipo_imagen"][value="local"]').parent().addClass('active').siblings().removeClass('active');
+
     const tit = document.getElementById("modal-titulo-producto") || document.getElementById("modal-titulo");
     if (tit) tit.innerHTML = '<i class="fas fa-box-open text-primary mr-2"></i> Crear Producto';
 });
@@ -35,9 +41,19 @@ $(document).off("click", ".btn-editar-producto").on("click", ".btn-editar-produc
                 if (data.imagen_url) {
                     let prev = document.getElementById("imagen-preview");
                     prev.src = data.imagen_url;
-                    prev.style.display = "inline-block";
+                    
+                    if (data.imagen_url.startsWith('http')) {
+                        document.getElementById("imagen_url_web").value = data.imagen_url;
+                        document.getElementById("wrapper-imagen-web").style.display = "block";
+                        document.getElementById("wrapper-imagen-local").style.display = "none";
+                        $('input[name="tipo_imagen"][value="web"]').parent().addClass('active').siblings().removeClass('active');
+                    } else {
+                        document.getElementById("wrapper-imagen-web").style.display = "none";
+                        document.getElementById("wrapper-imagen-local").style.display = "block";
+                        $('input[name="tipo_imagen"][value="local"]').parent().addClass('active').siblings().removeClass('active');
+                    }
                 } else {
-                    document.getElementById("imagen-preview").style.display = "none";
+                    document.getElementById("imagen-preview").src = "assets/img/default_perfume.png";
                 }
 
                 $("#modal-producto").modal("show");
@@ -143,11 +159,41 @@ window.ProductoEliminar = function(id, nombre) {
     });
 };
 
-// Actualizar nombre de archivo en input file custom
+// Cambio de tipo de imagen (Local vs Web)
+$(document).on("change", 'input[name="tipo_imagen"]', function() {
+    if (this.value === "local") {
+        $("#wrapper-imagen-local").show();
+        $("#wrapper-imagen-web").hide();
+    } else {
+        $("#wrapper-imagen-local").hide();
+        $("#wrapper-imagen-web").show();
+    }
+});
+
+// Preview imagen local
 document.getElementById('imagen')?.addEventListener('change', function(e) {
-    let fileName = e.target.files[0] ? e.target.files[0].name : 'Elegir archivo...';
-    let label = e.target.nextElementSibling;
-    if(label) label.innerText = fileName;
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('imagen-preview').src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        
+        let fileName = file.name;
+        let label = this.nextElementSibling;
+        if(label) label.innerText = fileName;
+    }
+});
+
+// Preview imagen web
+document.getElementById('imagen_url_web')?.addEventListener('input', function() {
+    const url = this.value.trim();
+    if (url) {
+        document.getElementById('imagen-preview').src = url;
+    } else {
+        document.getElementById('imagen-preview').src = "assets/img/default_perfume.png";
+    }
 });
 
 } // End guard

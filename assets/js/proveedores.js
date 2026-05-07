@@ -67,7 +67,8 @@ window.ProveedorCambiarEstado = function(id, estadoActual) {
     let nuevoEstado = (estadoActual == 1) ? 0 : 1;
     let textoAccion = nuevoEstado === 1 ? "activado" : "desactivado";
 
-    $.post("views/proveedores.php?action=estado", { id: id, estado: nuevoEstado }, function(resp) {
+    const token = document.querySelector('input[name="_csrf"]').value;
+    $.post("views/proveedores.php?action=estado", { id: id, estado: nuevoEstado, _csrf: token }, function(resp) {
         resp = resp.trim();
         if (resp === "OK") {
             Swal.fire({
@@ -95,7 +96,8 @@ window.ProveedorEliminar = function(id, nombre) {
         cancelButtonText: 'Cancelar'
     }).then((result) => {
         if (result.isConfirmed) {
-            $.post("views/proveedores.php?action=eliminar", { id: id }, function(resp) {
+            const token = document.querySelector('input[name="_csrf"]').value;
+            $.post("views/proveedores.php?action=eliminar", { id: id, _csrf: token }, function(resp) {
                 if (resp.trim() === "OK") {
                     Swal.fire({
                         toast: true,

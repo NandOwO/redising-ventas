@@ -44,7 +44,7 @@ $proveedores = $model->obtenerTodos();
 
 <div class="content p-4 fade-in-section">
     <div class="card soft-card">
-        <div class="card-header bg-white border-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+        <div class="align-items-center d-flex justify-content-between px-4 py-4">
             <h4 class="font-weight-bold text-dark mb-0">
                 <i class="fas fa-truck text-primary mr-2"></i> Gestión de Proveedores
             </h4>
@@ -168,10 +168,12 @@ $proveedores = $model->obtenerTodos();
                             <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">RUC <span
                                     class="text-danger">*</span></label>
                             <div class="input-group">
-                                <input type="text" id="ruc" name="ruc" maxlength="11" class="form-control bg-light border-0"
-                                    required style="border-radius: 8px 0 0 8px; padding: 12px 15px;">
+                                <input type="text" id="ruc" name="ruc" maxlength="11"
+                                    class="form-control bg-light border-0" required
+                                    style="border-radius: 8px 0 0 8px; padding: 12px 15px;">
                                 <div class="input-group-append">
-                                    <button type="button" id="btn-buscar-ruc-prov" class="btn btn-primary" style="border-radius: 0 8px 8px 0;">
+                                    <button type="button" id="btn-buscar-ruc-prov" class="btn btn-primary"
+                                        style="border-radius: 0 8px 8px 0;">
                                         <i class="fas fa-search"></i>
                                     </button>
                                 </div>
@@ -231,7 +233,7 @@ $proveedores = $model->obtenerTodos();
     });
 
     // Buscar RUC
-    document.getElementById("btn-buscar-ruc-prov")?.addEventListener("click", async function() {
+    document.getElementById("btn-buscar-ruc-prov")?.addEventListener("click", async function () {
         const ruc = document.getElementById("ruc").value.trim();
         if (ruc.length !== 11) {
             Swal.fire("Aviso", "El RUC debe tener 11 dígitos", "warning");

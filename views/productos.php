@@ -64,7 +64,7 @@ $proveedores = $proveedorModel->obtenerActivos();
 
 <div class="content p-4 fade-in-section">
     <div class="card soft-card">
-        <div class="card-header bg-white border-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+        <div class="align-items-center d-flex justify-content-between px-4 py-4">
             <h4 class="font-weight-bold text-dark mb-0">
                 <i class="fas fa-box text-primary mr-2"></i> Gestión de Productos
             </h4>
@@ -221,7 +221,9 @@ $proveedores = $proveedorModel->obtenerActivos();
                                 required style="border-radius: 8px; height: 48px;">
                                 <option value="">Seleccione...</option>
                                 <?php foreach ($categorias as $c): ?>
-                                    <option value="<?= $c['id'] ?>"><?= htmlspecialchars($c['nombre']) ?></option>
+                                    <?php if ($c['estado'] == 1): ?>
+                                        <option value="<?= $c['id'] ?>"><?= htmlspecialchars($c['nombre']) ?></option>
+                                    <?php endif; ?>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -283,13 +285,37 @@ $proveedores = $proveedorModel->obtenerActivos();
                     <div class="form-group mb-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Imagen del
                             Producto</label>
-                        <div class="custom-file" style="border-radius: 8px; overflow: hidden;">
-                            <input type="file" id="imagen" name="imagen" accept="image/*" class="custom-file-input">
-                            <label class="custom-file-label bg-light border-0" for="imagen">Elegir archivo...</label>
+
+                        <div class="btn-group btn-group-toggle d-flex mb-2" data-toggle="buttons">
+                            <label class="btn btn-sm btn-outline-primary active w-100">
+                                <input type="radio" name="tipo_imagen" value="local" checked> Subir archivo
+                            </label>
+                            <label class="btn btn-sm btn-outline-primary w-100">
+                                <input type="radio" name="tipo_imagen" value="web"> Usar Link (URL)
+                            </label>
                         </div>
-                        <div class="mt-2 text-center">
-                            <img id="imagen-preview" class="shadow-sm"
-                                style="max-width: 120px; border-radius: 8px; display:none;">
+
+                        <div id="wrapper-imagen-local">
+                            <div class="custom-file" style="border-radius: 8px; overflow: hidden;">
+                                <input type="file" id="imagen" name="imagen" accept="image/*" class="custom-file-input">
+                                <label class="custom-file-label bg-light border-0" for="imagen">Elegir
+                                    archivo...</label>
+                            </div>
+                        </div>
+
+                        <div id="wrapper-imagen-web" style="display:none;">
+                            <input type="text" id="imagen_url_web" name="imagen_url_web"
+                                class="form-control bg-light border-0" style="border-radius: 8px;"
+                                placeholder="https://ejemplo.com/imagen.jpg">
+                        </div>
+
+                        <div class="mt-3 text-center">
+                            <div
+                                style="width: 150px; height: 150px; border-radius: 12px; overflow: hidden; margin: 0 auto; background: #f1f5f9; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center;">
+                                <img id="imagen-preview" src="assets/img/default_perfume.png"
+                                    style="width: 100%; height: 100%; object-fit: cover;">
+                            </div>
+                            <small class="text-muted d-block mt-1">Vista previa de la imagen</small>
                         </div>
                     </div>
 

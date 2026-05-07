@@ -48,6 +48,17 @@ class VentaController
         $cliente = $this->clienteModel->buscarPorDocumento($documento);
 
         if ($cliente) {
+            // Verificar si es empleado
+            $esEmpleado = false;
+            try {
+                $db = Conexion::conectar();
+                $st = $db->prepare("SELECT id_usuario FROM usuarios WHERE dni = ? AND estado = 1");
+                $st->execute([$documento]);
+                if ($st->rowCount() > 0) $esEmpleado = true;
+            } catch (Exception $e) {}
+
+            $cliente['es_empleado'] = $esEmpleado;
+
             echo json_encode([
                 'exito' => true,
                 'nuevo' => false,

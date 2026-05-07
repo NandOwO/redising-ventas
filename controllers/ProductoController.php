@@ -34,6 +34,11 @@ class ProductoController {
         $imagen_actual = $data['imagen_actual'] ?? '';
         $imagen_url = $imagen_actual;
 
+        $tipo_imagen = $data['tipo_imagen'] ?? 'local';
+        if ($tipo_imagen === 'web' && !empty($data['imagen_url_web'])) {
+            $imagen_url = trim($data['imagen_url_web']);
+        }
+
         $uploadDir = __DIR__ . '/../uploads/';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0777, true);
