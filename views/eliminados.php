@@ -72,12 +72,31 @@ if (isset($_GET['action'])) {
         $categoriaCtrl->eliminarCategoriaDefinitiva($_POST['id_categoria'] ?? 0);
         exit;
     }
+    if ($_GET['action'] === 'restaurar_perfil') {
+        exigirSesionJson();
+        exigirPostConCsrf();
+        require_once __DIR__ . '/../controllers/PerfilController.php';
+        $pCtrl = new PerfilController();
+        $pCtrl->restaurar($_POST['id_perfil'] ?? 0);
+        exit;
+    }
+    if ($_GET['action'] === 'eliminar_definitivo_perfil') {
+        exigirSesionJson();
+        exigirPostConCsrf();
+        require_once __DIR__ . '/../controllers/PerfilController.php';
+        $pCtrl = new PerfilController();
+        $pCtrl->eliminarDefinitivo($_POST['id_perfil'] ?? 0);
+        exit;
+    }
 }
 
 $usuariosEliminados = $usuarioModel->obtenerEliminados();
 $clientesEliminados = $clienteModel->obtenerEliminados();
 $productosEliminados= $productoModel->obtenerEliminados();
 $categoriasEliminadas = $categoriaModel->obtenerEliminados();
+require_once __DIR__ . '/../models/PerfilModel.php';
+$perfilModel = new PerfilModel();
+$perfilesEliminados = $perfilModel->obtenerEliminados();
 ?>
 
 <div class="content p-4 fade-in-section">
@@ -122,6 +141,12 @@ $categoriasEliminadas = $categoriaModel->obtenerEliminados();
                         <a class="nav-link font-weight-bold" data-toggle="pill" href="#tab-categorias" style="color: #4a5568; border: none; border-bottom: 3px solid transparent;">
                             <i class="fas fa-tags mr-1"></i> Categorías
                             <span class="badge badge-secondary ml-1"><?= count($categoriasEliminadas) ?></span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link font-weight-bold" data-toggle="pill" href="#tab-perfiles" style="color: #4a5568; border: none; border-bottom: 3px solid transparent;">
+                            <i class="fas fa-user-shield mr-1"></i> Roles
+                            <span class="badge badge-secondary ml-1" id="badge-perfiles-eliminados">0</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -339,6 +364,45 @@ $categoriasEliminadas = $categoriaModel->obtenerEliminados();
                                         <tr>
                                             <td colspan="3" class="text-center py-5 text-muted">No hay categorías en la papelera.</td>
                                         </tr>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB PERFILES ELIMINADOS -->
+                    <div class="tab-pane fade" id="tab-perfiles">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-borderless text-center" style="border-radius:8px;overflow:hidden;">
+                                <thead class="bg-light text-muted text-uppercase" style="font-size:0.85rem;">
+                                    <tr>
+                                        <th class="py-3 text-left pl-3">Nombre del Rol</th>
+                                        <th class="py-3">Descripción</th>
+                                        <th class="py-3">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php if(!empty($perfilesEliminados)): ?>
+                                        <?php foreach($perfilesEliminados as $per): ?>
+                                        <tr style="border-bottom: 1px solid #f8f9fa;">
+                                            <td class="align-middle text-left pl-3 font-weight-bold text-dark">
+                                                <?= htmlspecialchars($per['nombre_perfil']) ?>
+                                            </td>
+                                            <td class="align-middle text-muted">
+                                                <?= htmlspecialchars($per['descripcion'] ?: 'Sin descripción') ?>
+                                            </td>
+                                            <td class="align-middle">
+                                                <button class="btn btn-sm btn-success btn-restaurar-perfil shadow-sm mr-1" data-id="<?= $per['id_perfil'] ?>" data-nombre="<?= htmlspecialchars($per['nombre_perfil'], ENT_QUOTES) ?>">
+                                                    <i class="fas fa-trash-restore mr-1"></i> Restaurar
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger shadow-sm btn-eliminar-def-perfil" data-id="<?= $per['id_perfil'] ?>" data-nombre="<?= htmlspecialchars($per['nombre_perfil'], ENT_QUOTES) ?>">
+                                                    <i class="fas fa-times"></i> Purgar
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <tr><td colspan="3" class="text-center py-5 text-muted">No hay roles en la papelera.</td></tr>
                                     <?php endif; ?>
                                 </tbody>
                             </table>
@@ -611,5 +675,62 @@ if (!window.eliminadosJsLoaded) {
             }
         });
     });
+    // Restaurar perfil
+    $(document).off("click", ".btn-restaurar-perfil").on("click", ".btn-restaurar-perfil", function () {
+        const id = $(this).data("id");
+        const nombre = $(this).data("nombre");
+        const csrf = document.querySelector("#form-eliminados-csrf [name='_csrf']")?.value || "";
+
+        Swal.fire({
+            title: '¿Restaurar rol?',
+            html: `<strong>${nombre}</strong> volverá a estar disponible.`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, restaurar',
+            cancelButtonText: 'Cancelar'
+        }).then(r => {
+            if (r.isConfirmed) {
+                $.post("views/eliminados.php?action=restaurar_perfil", { id_perfil: id, _csrf: csrf }, function(resp) {
+                    if (resp.trim() === "OK") {
+                        Swal.fire({ toast: true, position: "top-end", icon: "success", title: "¡Rol restaurado!", showConfirmButton: false, timer: 2500 });
+                        AbrirPagina("eliminados");
+                    } else {
+                        Swal.fire({ icon: "error", title: "Error", text: "No se pudo restaurar el rol." });
+                    }
+                });
+            }
+        });
+    });
+
+    // Purgar perfil
+    $(document).off("click", ".btn-eliminar-def-perfil").on("click", ".btn-eliminar-def-perfil", function () {
+        const id = $(this).data("id");
+        const nombre = $(this).data("nombre");
+        const csrf = document.querySelector("#form-eliminados-csrf [name='_csrf']")?.value || "";
+
+        Swal.fire({
+            title: '⚠️ Eliminar DEFINITIVAMENTE',
+            html: `¿Eliminar para siempre el rol <strong>${nombre}</strong>?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Sí, purgar',
+            cancelButtonText: 'Cancelar'
+        }).then(r => {
+            if (r.isConfirmed) {
+                $.post("views/eliminados.php?action=eliminar_definitivo_perfil", { id_perfil: id, _csrf: csrf }, function(resp) {
+                    if (resp.trim() === "OK") {
+                        Swal.fire({ toast: true, position: "top-end", icon: "info", title: "Rol eliminado definitivamente.", showConfirmButton: false, timer: 2500 });
+                        AbrirPagina("eliminados");
+                    } else {
+                        Swal.fire({ icon: "error", title: "Error", text: "No se pudo eliminar el rol." });
+                    }
+                });
+            }
+        });
+    });
+
+    // Actualizar badge
+    document.getElementById("badge-perfiles-eliminados").innerText = "<?= count($perfilesEliminados) ?>";
 }
 </script>

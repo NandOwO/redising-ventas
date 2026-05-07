@@ -47,7 +47,7 @@ if (isset($_GET['action'])) {
         exigirSesionJson();
         $model = new ProductoModel();
         $data = [];
-        foreach ($model->obtenerTodos() as $p) {
+        foreach ($model->obtenerActivos() as $p) {
             $data[] = ["id" => $p["id"], "nombre" => $p["nombre"], "precio" => $p["precio"], "stock" => $p["stock"]];
         }
         header("Content-Type: application/json");
@@ -59,7 +59,7 @@ if (isset($_GET['action'])) {
 $model = new ProductoModel();
 $productos = $model->obtenerTodos();
 $categorias = $categoriaModel->obtenerTodos();
-$proveedores = $proveedorModel->obtenerTodos();
+$proveedores = $proveedorModel->obtenerActivos();
 ?>
 
 <div class="content p-4 fade-in-section">
@@ -240,7 +240,7 @@ $proveedores = $proveedorModel->obtenerTodos();
                                 <option value="<?= $pv['id_proveedor'] ?>">
                                     <?= htmlspecialchars($pv['nombre_proveedor']) ?>
                                     <?php if (!empty($pv['ruc'])): ?> — RUC:
-                                        <?= htmlspecialchars($pv['ruc']) ?>    <?php endif; ?>
+                                        <?= htmlspecialchars($pv['ruc']) ?>     <?php endif; ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>

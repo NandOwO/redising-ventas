@@ -26,6 +26,25 @@ class ProductoModel {
         }
     }
 
+    public function obtenerActivos() {
+        try {
+            $stmt = $this->pdo->prepare("
+                SELECT p.*, c.nombre AS categoria_nombre,
+                       pr.nombre_proveedor, pr.id_proveedor
+                FROM productos p
+                LEFT JOIN categorias c ON c.id = p.id_categoria
+                LEFT JOIN proveedor pr ON pr.id_proveedor = p.id_proveedor
+                WHERE p.estado = 1
+                ORDER BY p.nombre ASC
+            ");
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            error_log("Error al obtener productos activos: " . $e->getMessage());
+            return [];
+        }
+    }
+
     public function obtenerPorId($id) {
         try {
             $stmt = $this->pdo->prepare("

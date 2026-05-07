@@ -87,8 +87,9 @@ function marcarActivo(link) {
 }
 
 document.addEventListener("DOMContentLoaded", function() {
-    const dash = document.querySelector("#menu-dashboard");
-    if (dash) dash.classList.add("active");
+    // Buscar el primer enlace de menú disponible para marcarlo como activo inicialmente
+    const firstLink = document.querySelector("#sidebar .nav-link:not(.text-danger)");
+    if (firstLink) firstLink.classList.add("active");
 });
 </script>
 

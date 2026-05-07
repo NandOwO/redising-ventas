@@ -89,7 +89,7 @@ class VentaController
             : 0;
 
         if ($idCliente <= 0) {
-            $idCliente = 0;
+            $idCliente = 1; // Default a Público en General
         }
 
         $venta = [
@@ -140,9 +140,9 @@ class VentaController
         exit;
     }
 
-    public function crearClienteAuto($doc, $nombre)
+    public function crearClienteAuto($doc, $nombre, $direccion = null, $telefono = null, $correo = null)
     {
-        $id = $this->clienteModel->crearClienteAutomatico($doc, $nombre);
+        $id = $this->clienteModel->crearClienteAutomatico($doc, $nombre, $direccion, $telefono, $correo);
         echo json_encode(["id" => $id]);
         exit;
     }

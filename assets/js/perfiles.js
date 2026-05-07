@@ -107,6 +107,12 @@ function PerfilCambiarEstado(id, estadoActual) {
                 timer: 3000
             });
             AbrirPagina("perfiles");
+        } else if (resp.trim() === "CON_USUARIOS") {
+            Swal.fire({ 
+                icon: 'warning', 
+                title: 'Operación denegada', 
+                text: 'No se puede desactivar este perfil porque tiene usuarios activos asociados. Desactiva los usuarios primero.' 
+            });
         } else {
             Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo cambiar el estado.' });
         }
@@ -137,6 +143,12 @@ function PerfilEliminar(id) {
                         timer: 3000
                     });
                     AbrirPagina("perfiles");
+                } else if (resp.trim() === "CON_USUARIOS") {
+                    Swal.fire({ 
+                        icon: 'warning', 
+                        title: 'Operación denegada', 
+                        text: 'No se puede eliminar este perfil porque tiene usuarios activos asociados.' 
+                    });
                 } else {
                     Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo eliminar el perfil. Verifica que no esté en uso.' });
                 }

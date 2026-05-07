@@ -26,6 +26,24 @@ class ProveedorModel {
         }
     }
 
+    // Obtener proveedores activos
+    public function obtenerActivos() {
+        try {
+            $stmt = $this->pdo->prepare("
+                SELECT id_proveedor, nombre_proveedor, ruc
+                FROM proveedor
+                WHERE estado = 1
+                ORDER BY nombre_proveedor ASC
+            ");
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        } catch (PDOException $e) {
+            error_log("Error al obtener proveedores activos: " . $e->getMessage());
+            return [];
+        }
+    }
+
     // Obtener
     public function obtenerPorId($id) {
         try {

@@ -20,7 +20,13 @@ if (isset($_GET['action'])) {
     if ($_GET['action'] === 'crearClienteAuto') {
         exigirSesionJson();
         exigirPostConCsrf();
-        $controller->crearClienteAuto($_POST['documento'] ?? '', $_POST['nombre'] ?? '');
+        $controller->crearClienteAuto(
+            $_POST['documento'] ?? '', 
+            $_POST['nombre'] ?? '',
+            $_POST['direccion'] ?? null,
+            $_POST['telefono'] ?? null,
+            $_POST['correo'] ?? null
+        );
         exit;
     }
     if ($_GET['action'] === 'correlativo') {
@@ -226,16 +232,12 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
 
                                 <td class="col-acciones align-middle">
                                     <div class="d-flex justify-content-center" style="gap: 5px;">
-                                        <button class="btn btn-sm btn-light text-warning btn-editar shadow-sm"
-                                            style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Editar">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
                                         <button class="btn btn-sm btn-light text-info btn-detalle shadow-sm"
                                             style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Detalle">
                                             <i class="fas fa-eye"></i>
                                         </button>
 
-                                        <?php if ($v['estado_credito'] !== 'ANULADA'): ?>
+                                        <?php if ($v['estado_credito'] !== 'ANULADA' && $v['estado_credito'] !== 'PAGADO' && $v['forma_pago'] !== 'CONTADO'): ?>
                                             <button class="btn btn-sm btn-light text-success btn-pagar shadow-sm"
                                                 style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Pagar Cuota">
                                                 <i class="fas fa-dollar-sign"></i>
@@ -247,7 +249,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                                             </button>
                                         <?php endif; ?>
 
-                                        <?php if ($v['estado_credito'] !== 'ANULADA'): ?>
+                                        <?php if ($v['estado_credito'] !== 'ANULADA' && $v['estado_credito'] !== 'PAGADO'): ?>
                                             <button class="btn btn-sm btn-light text-danger btn-anular shadow-sm"
                                                 style="border-radius: 6px;" data-id="<?= $v['id_venta'] ?>" title="Anular">
                                                 <i class="fas fa-ban"></i>
@@ -294,10 +296,11 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                             Cliente</label>
                         <div class="input-group">
                             <input type="text" id="venta-dni" class="form-control bg-light border-0"
-                                style="border-radius: 8px 0 0 8px;">
+                                placeholder="DNI o RUC"
+                                style="border-radius: 8px 0 0 8px; height: 48px;">
                             <div class="input-group-append">
                                 <button class="btn btn-info" id="btn-buscar-dni" style="border-radius: 0 8px 8px 0;">
-                                    <i class="fas fa-search"></i>
+                                    <i class="fas fa-search"></i> Buscar
                                 </button>
                             </div>
                         </div>
@@ -315,7 +318,28 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                     <div class="col-md-4">
                         <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">Vendedor</label>
                         <input type="text" class="form-control bg-light border-0" value="<?= $_SESSION['nombre'] ?>"
-                            readonly style="border-radius: 8px;">
+                            readonly style="border-radius: 8px; height: 48px;">
+                    </div>
+                </div>
+
+                <!-- Campos adicionales para registro de nuevo cliente (se muestran si el cliente no existe) -->
+                <div id="section-nuevo-cliente" class="row mt-3" style="display: none;">
+                    <div class="col-md-12">
+                        <div class="alert alert-info py-2" style="font-size: 0.85rem; border-radius: 8px;">
+                            <i class="fas fa-info-circle mr-2"></i> El cliente no está registrado. Complete los datos para crearlo automáticamente.
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted font-weight-bold" style="font-size: 0.8rem;">Dirección</label>
+                        <input type="text" id="venta-nuevo-direccion" class="form-control bg-light border-0" placeholder="Dirección del cliente" style="border-radius: 8px;">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted font-weight-bold" style="font-size: 0.8rem;">Teléfono</label>
+                        <input type="text" id="venta-nuevo-telefono" class="form-control bg-light border-0" placeholder="Teléfono" style="border-radius: 8px;">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted font-weight-bold" style="font-size: 0.8rem;">Correo (Opcional)</label>
+                        <input type="email" id="venta-nuevo-correo" class="form-control bg-light border-0" placeholder="Correo electrónico" style="border-radius: 8px;">
                     </div>
                 </div>
 
@@ -357,29 +381,35 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                 <div id="section-credito"
                     style="display:none; background: #f8fafc; padding: 20px; border-radius: 12px; margin-top: 20px;">
                     <div class="row">
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Pago Inicial</label>
                             <input type="number" id="venta-pago-inicial"
                                 class="form-control bg-white border-0 shadow-sm" value="0" style="border-radius: 8px;">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">N° Cuotas</label>
                             <input type="number" id="venta-cuotas" class="form-control bg-white border-0 shadow-sm"
-                                value="1" min="1" style="border-radius: 8px;">
+                                value="1" min="1" max="24" style="border-radius: 8px;">
                         </div>
                         <div class="col-md-3">
-                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Intervalo de
-                                Pago</label>
+                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Intereses (10%)</label>
+                            <select id="venta-intereses" class="form-control bg-white border-0 shadow-sm"
+                                style="border-radius: 8px;">
+                                <option value="SI">Sí, aplicar 10%</option>
+                                <option value="NO" selected>No, sin intereses</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Intervalo</label>
                             <select id="venta-periodicidad" class="form-control bg-white border-0 shadow-sm"
                                 style="border-radius: 8px;">
-                                <option value="MENSUAL">Mensual (30 días)</option>
-                                <option value="QUINCENAL">Quincenal (15 días)</option>
-                                <option value="SEMANAL">Semanal (7 días)</option>
+                                <option value="MENSUAL">Mensual</option>
+                                <option value="QUINCENAL">Quincenal</option>
+                                <option value="SEMANAL">Semanal</option>
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Fecha 1°
-                                Cuota</label>
+                            <label class="text-muted font-weight-bold" style="font-size: 0.85rem;">Fecha 1° Cuota</label>
                             <input type="date" id="venta-fecha-inicio" class="form-control bg-white border-0 shadow-sm"
                                 style="border-radius: 8px;">
                         </div>
@@ -405,7 +435,9 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
                         style="border-radius: 8px; font-weight: 600;">
                         <i class="fas fa-box-open mr-1"></i> Añadir Productos
                     </button>
-                    <h4 class="font-weight-bold m-0 text-success">Total: S/ <span id="venta-total">0.00</span></h4>
+                    <div id="total-container" class="text-right">
+                        <h3 class="font-weight-bold text-success mb-0">Total: S/ <span id="venta-total">0.00</span></h3>
+                    </div>
                 </div>
 
                 <div class="table-responsive" style="border-radius: 8px; border: 1px solid #f1f5f9;">
@@ -636,14 +668,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
     </div>
 </div>
 
-<!-- Modal Ticket -->
-<div class="modal fade" id="modalTicket" data-backdrop="false" style="background-color: rgba(0,0,0,0.5);">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 380px;">
-        <div class="modal-content border-0 shadow-lg" id="ticketContent"
-            style="padding:25px; font-family:'Courier New', monospace; font-size: 16px; line-height: 1.4; border-radius: 10px;">
-        </div>
-    </div>
-</div>
+
 
 <style>
     .modal-venta-grande .modal-content {
@@ -665,8 +690,31 @@ if (isset($_GET['action']) && $_GET['action'] === 'ticket') {
         const id = $(this).data("id");
         const res = await fetch(`views/ventas.php?action=ticket&id=${id}`);
         const html = await res.text();
-        document.getElementById("ticketContent").innerHTML = html;
-        $("#modalTicket").modal("show");
-        setTimeout(() => { window.print(); }, 500);
+        
+        // Abrir ventana nueva para impresión limpia
+        const printWin = window.open('', '_blank', 'width=450,height=600');
+        printWin.document.write(`
+            <html>
+                <head>
+                    <title>Imprimir Ticket</title>
+                    <style>
+                        body { font-family: 'Courier New', monospace; padding: 20px; font-size: 14px; }
+                        .text-center { text-align: center; }
+                        hr { border: 0; border-top: 1px dashed #000; margin: 10px 0; }
+                    </style>
+                </head>
+                <body>
+                    ${html}
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                            window.onafterprint = function() { window.close(); };
+                            setTimeout(function() { window.close(); }, 5000);
+                        };
+                    <\/script>
+                </body>
+            </html>
+        `);
+        printWin.document.close();
     });
 </script>

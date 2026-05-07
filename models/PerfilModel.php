@@ -111,5 +111,43 @@ class PerfilModel {
 
 
 
+    // Obtener eliminados
+    public function obtenerEliminados() {
+        try {
+            $stmt = $this->pdo->prepare("
+                SELECT id_perfil, nombre_perfil, descripcion, estado 
+                FROM perfiles 
+                WHERE estado = 2
+                ORDER BY nombre_perfil
+            ");
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            error_log("Error al obtener perfiles eliminados: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    // Eliminar definitivo
+    public function eliminarDefinitivo($id) {
+        try {
+            $stmt = $this->pdo->prepare("DELETE FROM perfiles WHERE id_perfil = ?");
+            return $stmt->execute([$id]);
+        } catch (PDOException $e) {
+            error_log("Error al eliminar perfil definitivamente: " . $e->getMessage());
+            return false;
+        }
+    }
+    // Contar usuarios activos vinculados a un perfil
+    public function contarUsuariosActivos($idPerfil) {
+        try {
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE id_perfil = ? AND estado = 1");
+            $stmt->execute([$idPerfil]);
+            return (int)$stmt->fetchColumn();
+        } catch (PDOException $e) {
+            error_log("Error al contar usuarios activos del perfil: " . $e->getMessage());
+            return 0;
+        }
+    }
 }
 ?>

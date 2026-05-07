@@ -13,6 +13,7 @@ $controller = new UsuarioController();
 $usuarioModel = new UsuarioModel();
 $perfilModel = new PerfilModel();
 $tokenCsrf = asegurarTokenCsrf();
+$idPerfil = $_SESSION['id_perfil'] ?? 0;
 
 if (isset($_GET['action'])) {
     if ($_GET['action'] === 'obtener') {
@@ -117,9 +118,11 @@ $perfiles = $perfilModel->obtenerActivos();
             <h4 class="font-weight-bold text-dark mb-0">
                 <i class="fas fa-users-cog text-primary mr-2"></i> Gestión de Usuarios
             </h4>
+            <?php if ($idPerfil == 1): ?>
             <button id="btn-crear-usuario" class="btn btn-primary shadow-sm" style="border-radius:8px;font-weight:600;">
                 <i class="fas fa-plus mr-1"></i> Nuevo Usuario
             </button>
+            <?php endif; ?>
         </div>
 
         <div class="card-body">
@@ -209,6 +212,7 @@ $perfiles = $perfilModel->obtenerActivos();
                                         <?php endif; ?>
                                     </td>
                                     <td class="align-middle">
+                                        <?php if ($idPerfil == 1): ?>
                                         <button class="btn btn-sm btn-light text-primary btn-editar-usuario shadow-sm mx-1"
                                             style="border-radius:6px;" data-id="<?= $u['id_usuario'] ?>"><i
                                                 class="fas fa-edit"></i></button>
@@ -221,6 +225,9 @@ $perfiles = $perfilModel->obtenerActivos();
                                             style="border-radius:6px;"
                                             onclick="UsuarioEliminar(<?= $u['id_usuario'] ?>,'<?= htmlspecialchars($u['nombre'], ENT_QUOTES) ?>')"><i
                                                 class="fas fa-trash"></i></button>
+                                        <?php else: ?>
+                                            <span class="text-muted"><i class="fas fa-lock"></i></span>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

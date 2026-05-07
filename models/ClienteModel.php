@@ -144,16 +144,26 @@ class ClienteModel {
     }
 
 
-    public function crearClienteAutomatico($documento, $nombre) {
+    public function crearClienteAutomatico($documento, $nombre, $direccion = null, $telefono = null, $correo = null) {
         try {
             $stmt = $this->pdo->prepare("
-                INSERT INTO clientes (documento, nombre, telefono, correo, estado)
-                VALUES (?, ?, NULL, NULL, 1)
+                INSERT INTO clientes (documento, nombre, direccion, telefono, correo, estado)
+                VALUES (?, ?, ?, ?, ?, 1)
             ");
-            $stmt->execute([$documento, $nombre]);
+            $stmt->execute([$documento, $nombre, $direccion, $telefono, $correo]);
             return $this->pdo->lastInsertId();
         } catch (PDOException $e) {
-            die("Error crear cliente auto: " . $e->getMessage());
+            // Si la columna 'direccion' no existe, lo intentamos sin ella
+            try {
+                $stmt = $this->pdo->prepare("
+                    INSERT INTO clientes (documento, nombre, telefono, correo, estado)
+                    VALUES (?, ?, ?, ?, 1)
+                ");
+                $stmt->execute([$documento, $nombre, $telefono, $correo]);
+                return $this->pdo->lastInsertId();
+            } catch (PDOException $e2) {
+                die("Error crear cliente auto: " . $e2->getMessage());
+            }
         }
     }
 }

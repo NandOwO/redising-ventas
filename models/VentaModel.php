@@ -441,56 +441,7 @@ class VentaModel
         }
     }
 
-    public function getVentas()
-    {
-        return $this->listarVentas();
-    }
 
-    public function anularVenta($idVenta)
-    {
-        try {
-            $this->pdo->beginTransaction();
-
-            $stmt = $this->pdo->prepare("
-                SELECT id_producto, cantidad
-                FROM ventas_detalle
-                WHERE id_venta = ?
-            ");
-            $stmt->execute([$idVenta]);
-            $productos = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-            foreach ($productos as $p) {
-                $updStock = $this->pdo->prepare("
-                    UPDATE productos
-                    SET stock = stock + ?
-                     WHERE id = ?
-               ");
-                $updStock->execute([$p['cantidad'], $p['id_producto']]);
-            }
-
-            $updCuotas = $this->pdo->prepare("
-                UPDATE ventas_cuotas
-                SET estado='ANULADA'
-                WHERE id_venta = ?
-            ");
-            $updCuotas->execute([$idVenta]);
-
-            $updVenta = $this->pdo->prepare("
-                UPDATE ventas
-                SET estado_credito = 'ANULADA',
-                    progreso_credito = NULL,
-                    deuda_total = 0
-                WHERE id_venta = ?
-            ");
-            $updVenta->execute([$idVenta]);
-
-            $this->pdo->commit();
-
-        } catch (PDOException $e) {
-            $this->pdo->rollBack();
-            die("Error al anular venta: " . $e->getMessage());
-        }
-    }
 
     public function validarClaveSupervisor($claveIngresada)
     {
@@ -518,18 +469,20 @@ class VentaModel
     {
 
         $stmt = $this->pdo->prepare("
-        SELECT v.*, c.nombre AS cliente, c.documento
+        SELECT v.*, c.nombre AS cliente, c.documento, u.nombre AS vendedor
         FROM ventas v
         LEFT JOIN clientes c ON v.id_cliente = c.id
+        LEFT JOIN usuarios u ON v.id_usuario = u.id_usuario
         WHERE v.id_venta = ?
     ");
         $stmt->execute([$idVenta]);
         $venta = $stmt->fetch(PDO::FETCH_ASSOC);
 
         $stmt = $this->pdo->prepare("
-        SELECT *
-        FROM ventas_detalle
-        WHERE id_venta = ?
+        SELECT vd.*, p.stock
+        FROM ventas_detalle vd
+        LEFT JOIN productos p ON p.id = vd.id_producto
+        WHERE vd.id_venta = ?
     ");
         $stmt->execute([$idVenta]);
         $detalle = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -582,27 +535,27 @@ class VentaModel
                 $idVenta,
             ]);
 
-            foreach ($productos as $p) {
+            // 2. Sincronizar productos (Borrar y volver a insertar para simplicidad en edición)
+            $delDet = $this->pdo->prepare("DELETE FROM ventas_detalle WHERE id_venta = ?");
+            $delDet->execute([$idVenta]);
 
+            foreach ($productos as $p) {
                 $descuento = floatval($p["descuento"] ?? 0);
                 $subtotal = max(($p["cantidad"] * $p["precio_unitario"]) - $descuento, 0);
 
-                $updDet = $this->pdo->prepare("
-                UPDATE ventas_detalle
-                SET cantidad = ?,
-                    precio_unitario = ?,
-                    descuento = ?,
-                    subtotal = ?
-                WHERE id_venta = ? AND id_producto = ?
-            ");
+                $insDet = $this->pdo->prepare("
+                    INSERT INTO ventas_detalle (id_venta, id_producto, nombre_producto, cantidad, precio_unitario, descuento, subtotal)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                ");
 
-                $updDet->execute([
+                $insDet->execute([
+                    $idVenta,
+                    $p["id_producto"],
+                    $p["nombre_producto"],
                     $p["cantidad"],
                     $p["precio_unitario"],
                     $descuento,
                     $subtotal,
-                    $idVenta,
-                    $p["id_producto"],
                 ]);
             }
 
@@ -696,4 +649,36 @@ class VentaModel
         }
     }
 
+
+
+    public function anularVenta($id)
+    {
+        try {
+            $this->pdo->beginTransaction();
+
+            // 1. Cambiar estado de la venta
+            $stmt = $this->pdo->prepare("UPDATE ventas SET estado_credito = 'ANULADA', deuda_total = 0 WHERE id_venta = ?");
+            $stmt->execute([$id]);
+
+            // 2. Devolver stock de productos
+            $stmt2 = $this->pdo->prepare("SELECT id_producto, cantidad FROM ventas_detalle WHERE id_venta = ?");
+            $stmt2->execute([$id]);
+            $productos = $stmt2->fetchAll(PDO::FETCH_ASSOC);
+
+            foreach ($productos as $p) {
+                $stmt3 = $this->pdo->prepare("UPDATE productos SET stock = stock + ? WHERE id = ?");
+                $stmt3->execute([$p['cantidad'], $p['id_producto']]);
+            }
+
+            // 3. Anular cuotas si existen
+            $stmt4 = $this->pdo->prepare("UPDATE ventas_cuotas SET estado = 'ANULADA', saldo = 0 WHERE id_venta = ?");
+            $stmt4->execute([$id]);
+
+            $this->pdo->commit();
+            return true;
+        } catch (PDOException $e) {
+            $this->pdo->rollBack();
+            return false;
+        }
+    }
 }

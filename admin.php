@@ -10,6 +10,15 @@ if (empty($_SESSION['token_csrf'])) {
     $_SESSION['token_csrf'] = bin2hex(random_bytes(32));
 }
 
+// Cargar opciones de menú para determinar la página de inicio
+require_once "models/OpcionModel.php";
+$opcionModel = new OpcionModel();
+$idPerfil = $_SESSION['id_perfil'] ?? 0;
+$opciones_menu = [];
+if ($idPerfil > 0) {
+    $opciones_menu = $opcionModel->obtenerOpcionesPorPerfil($idPerfil);
+}
+
 
 if (isset($_GET['action'])) {
 
@@ -95,18 +104,28 @@ if (isset($_GET['action'])) {
         <div class="content-wrapper">
 
             <section class="content" id="divPrincipal">
-                
-                <?php include 'views/dashboard.php'; ?>
+                <?php 
+                    $pageDefault = 'dashboard';
+                    $encontrado = false;
+                    foreach($opciones_menu as $op) {
+                        if(trim($op['ruta']) === 'dashboard') {
+                            $encontrado = true;
+                            break;
+                        }
+                    }
+                    if(!$encontrado && !empty($opciones_menu)) {
+                        $pageDefault = trim($opciones_menu[0]['ruta']);
+                    }
+                    include "views/$pageDefault.php"; 
+                ?>
             </section>
 
         </div>
 
-        
         <?php include 'views/partials/footer.php'; ?>
 
     </div>
 
-    
     <script src="assets/adminlte/plugins/jquery/jquery.min.js"></script>
     <script src="assets/adminlte/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="assets/adminlte/dist/js/adminlte.min.js"></script>

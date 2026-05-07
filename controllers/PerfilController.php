@@ -19,6 +19,10 @@ class PerfilController {
     }
     
     public function guardarPerfil($data) {
+        if (($_SESSION['id_perfil'] ?? 0) != 1) {
+            echo json_encode(['status' => 'ERROR', 'msg' => 'No tiene permisos para realizar esta acción.']);
+            exit;
+        }
         $idGuardado = $this->perfilModel->guardar($data);
         if ($idGuardado) {
             // Guardar permisos en el mismo paso
@@ -90,6 +94,10 @@ class PerfilController {
 
     
     public function activar($id) {
+        if (($_SESSION['id_perfil'] ?? 0) != 1) {
+            echo "ERROR_PERMISOS";
+            exit;
+        }
         $this->perfilModel->cambiarEstado(intval($id), 1);
         echo "OK";
         exit;
@@ -97,6 +105,10 @@ class PerfilController {
 
     //funcion para no permitir el inactivar al administrador
     public function anular($id) {
+        if (($_SESSION['id_perfil'] ?? 0) != 1) {
+            echo "ERROR_PERMISOS";
+            exit;
+        }
 
         $perfil = $this->perfilModel->obtenerPorId($id);
 
@@ -104,6 +116,12 @@ class PerfilController {
             
             $_SESSION['alerta_perfil'] = 'perfil_admin_no_desactivar';
             echo "OK";
+            exit;
+        }
+
+        // Verificar si hay usuarios activos con este perfil
+        if ($this->perfilModel->contarUsuariosActivos($id) > 0) {
+            echo "CON_USUARIOS";
             exit;
         }
 
@@ -115,6 +133,10 @@ class PerfilController {
 
     //función para no permitir que el administrador sea eliminado
     public function eliminar($id) {
+        if (($_SESSION['id_perfil'] ?? 0) != 1) {
+            echo "ERROR_PERMISOS";
+            exit;
+        }
 
         $perfil = $this->perfilModel->obtenerPorId($id);
 
@@ -125,8 +147,25 @@ class PerfilController {
             exit;
         }
 
+        // Verificar si hay usuarios activos con este perfil
+        if ($this->perfilModel->contarUsuariosActivos($id) > 0) {
+            echo "CON_USUARIOS";
+            exit;
+        }
+
         
         $this->perfilModel->cambiarEstado(intval($id), 2);
+        echo "OK";
+        exit;
+    }
+    public function restaurar($id) {
+        $this->perfilModel->cambiarEstado(intval($id), 1);
+        echo "OK";
+        exit;
+    }
+
+    public function eliminarDefinitivo($id) {
+        $this->perfilModel->eliminarDefinitivo(intval($id));
         echo "OK";
         exit;
     }

@@ -8,10 +8,19 @@ if (!window.ventasJsLoaded) {
     productosEditar = [];
 
 
-    document.getElementById("venta-cuotas").addEventListener("input", generarCuotas);
+    document.getElementById("venta-cuotas").addEventListener("input", function() {
+        if (this.value > 24) {
+            this.value = 24;
+            toast("Máximo 24 cuotas permitidas", "warning");
+        }
+        generarCuotas();
+    });
     document.getElementById("venta-pago-inicial").addEventListener("input", generarCuotas);
     document.getElementById("venta-periodicidad").addEventListener("change", generarCuotas);
     document.getElementById("venta-fecha-inicio").addEventListener("change", generarCuotas);
+    document.getElementById("venta-intereses").addEventListener("change", () => {
+        renderTablaProductos();
+    });
 
 
     function toast(msg, type = "success") {
@@ -58,9 +67,43 @@ if (!window.ventasJsLoaded) {
             buscarClientePorDni();
         }
 
+        if (e.target.closest("#btn-sin-cliente")) {
+            document.getElementById("venta-dni").value = "00000000";
+            document.getElementById("venta-nombre").value = "PÚBLICO EN GENERAL";
+            document.getElementById("venta-id-cliente").value = "1"; // ID 1 para Público en General
+            document.getElementById("section-nuevo-cliente").style.display = "none";
+            
+            // Forzar Boleta o Nota
+            const comp = document.getElementById("venta-comprobante");
+            if (comp.value === "FACTURA") comp.value = "BOLETA";
+            comp.querySelector('option[value="FACTURA"]').disabled = true;
+            obtenerCorrelativo();
+            toast("Venta como cliente genérico", "info");
+        }
+
         if (e.target.closest(".btn-detalle")) {
             const id = e.target.closest(".btn-detalle").dataset.id;
             verDetalleVenta(id);
+        }
+
+        if (e.target.closest(".btn-editar")) {
+            const id = e.target.closest(".btn-editar").dataset.id;
+            cargarEdicionVenta(id);
+        }
+
+        if (e.target.closest(".btn-pagar")) {
+            const id = e.target.closest(".btn-pagar").dataset.id;
+            verCuotasVenta(id);
+        }
+
+        if (e.target.closest(".btn-anular")) {
+            const id = e.target.closest(".btn-anular").dataset.id;
+            anularVenta(id);
+        }
+
+        if (e.target.closest(".btn-ticket")) {
+            const id = e.target.closest(".btn-ticket").dataset.id;
+            imprimirComprobante(id);
         }
 
 
@@ -105,11 +148,18 @@ if (!window.ventasJsLoaded) {
             productosVenta.splice(index, 1);
             renderTablaProductos();
         }
+
+        if (e.target.closest("#btn-editar-agregar-producto")) {
+            cargarProductosParaVenta();
+        }
     });
 
     document.getElementById("venta-comprobante").addEventListener("change", obtenerCorrelativo);
 
-    document.getElementById("venta-forma").addEventListener("change", toggleCredito);
+    document.getElementById("venta-forma").addEventListener("change", function() {
+        toggleCredito();
+        renderTablaProductos();
+    });
     document.getElementById("venta-credito").addEventListener("change", function () {
         if (this.checked) {
             document.getElementById("venta-forma").value = "CREDITO";
@@ -118,22 +168,36 @@ if (!window.ventasJsLoaded) {
             document.getElementById("venta-forma").value = "CONTADO";
             document.getElementById("section-credito").style.display = "none";
         }
+        renderTablaProductos();
     });
 
     document.getElementById("venta-dni").addEventListener("input", function () {
         const doc = this.value.trim();
         const comp = document.getElementById("venta-comprobante");
         const optFactura = comp.querySelector('option[value="FACTURA"]');
+        const optBoleta = comp.querySelector('option[value="BOLETA"]');
+        const optNota = comp.querySelector('option[value="NOTA"]');
 
         if (!optFactura) return;
 
-        if (doc.length === 8) {
+        if (doc.length === 11) {
+            // RUC -> OBLIGATORIO FACTURA
+            comp.value = "FACTURA";
+            optFactura.disabled = false;
+            if(optBoleta) optBoleta.disabled = true;
+            if(optNota) optNota.disabled = true;
+            obtenerCorrelativo();
+        } else if (doc.length === 8) {
+            // DNI -> BOLETA o NOTA
             if (comp.value === "FACTURA") comp.value = "BOLETA";
             optFactura.disabled = true;
-        } else if (doc.length === 11) {
-            optFactura.disabled = false;
+            if(optBoleta) optBoleta.disabled = false;
+            if(optNota) optNota.disabled = false;
+            obtenerCorrelativo();
         } else {
             optFactura.disabled = false;
+            if(optBoleta) optBoleta.disabled = false;
+            if(optNota) optNota.disabled = false;
         }
     });
 
@@ -177,28 +241,29 @@ if (!window.ventasJsLoaded) {
             const json = await respAPI.json();
 
             if (!json.exito) {
-                toast(json.mensaje || "No encontrado en BD ni en API", "error");
+                // No existe en BD ni en API
+                document.getElementById("section-nuevo-cliente").style.display = "flex";
+                document.getElementById("venta-nombre").value = "";
+                document.getElementById("venta-id-cliente").value = "";
+                toast("Cliente no encontrado, por favor regístrelo", "info");
+                
+                icon.classList.remove("fa-spin");
+                icon.classList.replace("fa-spinner", "fa-search");
+                btn.disabled = false;
                 return;
             }
 
+            // Encontrado en API externa (Reniec/Sunat)
             let nombre = json.nombre || "";
-
             document.getElementById("venta-nombre").value = nombre;
-
-            const respCrear = await fetch("admin.php?page=ventas&action=crearClienteAuto", {
-                method: "POST",
-                body: new URLSearchParams({
-                    documento: doc,
-                    nombre: nombre
-                })
-            });
-            const dataCrear = await respCrear.json();
-
-            if (dataCrear.id) {
-                document.getElementById("venta-id-cliente").value = dataCrear.id;
-                toast("Cliente creado automáticamente", "success");
-            }
-
+            document.getElementById("venta-id-cliente").value = ""; // Se creará al guardar
+            document.getElementById("section-nuevo-cliente").style.display = "flex";
+            toast("Cliente encontrado en RENIEC/SUNAT, complete los datos", "success");
+            
+            icon.classList.remove("fa-spin");
+            icon.classList.replace("fa-spinner", "fa-search");
+            btn.disabled = false;
+            return;
         } catch (error) {
             console.log(error);
             toast("Error buscando cliente", "error");
@@ -207,6 +272,43 @@ if (!window.ventasJsLoaded) {
         icon.classList.remove("fa-spin");
         icon.classList.replace("fa-spinner", "fa-search");
         btn.disabled = false;
+    }
+
+    async function anularVenta(id) {
+        Swal.fire({
+            title: '¿Anular Venta?',
+            text: "Esta acción no se puede deshacer y devolverá el stock.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, anular',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const data = new FormData();
+                data.append("id", id);
+                data.append("_csrf", document.querySelector('input[name="_csrf"]')?.value || '');
+
+                fetch("admin.php?page=ventas&action=anular", {
+                    method: "POST",
+                    body: data
+                })
+                .then(r => r.json())
+                .then(json => {
+                    if (json.exito) {
+                        toast("Venta anulada", "success");
+                        AbrirPagina("ventas");
+                    } else {
+                        toast(json.mensaje || "Error al anular", "error");
+                    }
+                });
+            }
+        });
+    }
+
+    function imprimirComprobante(id) {
+        window.open(`views/ticket.php?id=${id}`, '_blank');
     }
 
 
@@ -240,14 +342,21 @@ if (!window.ventasJsLoaded) {
 
 
 
-    function generarCuotas() {
-        const total = parseFloat(document.getElementById("venta-total").innerText) || 0;
+    function generarCuotas(totalManual = null) {
+        let total = totalManual;
+        if (total === null) {
+            const elTotal = document.getElementById("venta-total");
+            total = elTotal ? parseFloat(elTotal.innerText) : 0;
+        }
+
         const pagoInicial = parseFloat(document.getElementById("venta-pago-inicial").value) || 0;
         const numCuotas = parseInt(document.getElementById("venta-cuotas").value) || 1;
         const periodicidad = document.getElementById("venta-periodicidad").value;
         const fechaInicio = document.getElementById("venta-fecha-inicio").value;
 
         const tbody = document.querySelector("#tabla-cuotas tbody");
+        if (!tbody) return;
+        
         tbody.innerHTML = "";
         cuotasVenta = [];
 
@@ -260,11 +369,12 @@ if (!window.ventasJsLoaded) {
         if (periodicidad === "QUINCENAL") dias = 15;
         if (periodicidad === "SEMANAL") dias = 7;
 
-        let fecha = new Date(fechaInicio);
+        // Usar formato compatible con Date para evitar desfases de zona horaria
+        let partesFecha = fechaInicio.split("-");
+        let fecha = new Date(partesFecha[0], partesFecha[1] - 1, partesFecha[2], 12, 0, 0);
 
         for (let i = 1; i <= numCuotas; i++) {
-            let fechaCuota = new Date(fecha);
-            let f = fechaCuota.toISOString().split("T")[0];
+            let f = fecha.toISOString().split("T")[0];
 
             cuotasVenta.push({
                 numero_cuota: i,
@@ -277,7 +387,7 @@ if (!window.ventasJsLoaded) {
                     <td>${i}</td>
                     <td><input type="date" class="form-control fecha-cuota" value="${f}"></td>
                     <td><input type="number" class="form-control monto-cuota" value="${montoCuota.toFixed(2)}"></td>
-                    <td>PENDIENTE</td>
+                    <td><span class="badge badge-warning">PENDIENTE</span></td>
                 </tr>
             `;
 
@@ -328,17 +438,54 @@ if (!window.ventasJsLoaded) {
 
 
     function agregarProducto(id, nombre, stock, precio) {
-        productosVenta.push({
+        let stockNum = parseInt(stock) || 0;
+        
+        // Buscar si ya existe en la lista de venta actual
+        let existente = productosVenta.find(p => p.id_producto == id);
+        
+        if (existente) {
+            if (existente.cantidad + 1 > stockNum) {
+                toast("Stock insuficiente para este producto (" + stockNum + " disponibles)", "error");
+                return;
+            }
+            existente.cantidad++;
+            renderTablaProductos();
+            return;
+        }
+
+        // Si no existe, validar stock para la primera unidad
+        if (stockNum <= 0) {
+            toast("No hay stock disponible para " + nombre, "error");
+            return;
+        }
+
+        const prod = {
             id_producto: id,
             nombre_producto: nombre,
-            stock: stock,
+            stock: stockNum,
             cantidad: 1,
-            precio_unitario: precio,
+            precio_unitario: parseFloat(precio),
             descuento: 0,
-            subtotal: precio
-        });
+            subtotal: parseFloat(precio)
+        };
 
-        renderTablaProductos();
+        if (modoEdicion) {
+            // En edición manejamos productosEditar
+            let extEditar = productosEditar.find(p => p.id_producto == id);
+            if (extEditar) {
+                if (extEditar.cantidad + 1 > stockNum) {
+                    toast("Stock insuficiente", "error");
+                    return;
+                }
+                extEditar.cantidad++;
+            } else {
+                productosEditar.push(prod);
+            }
+            renderTablaEditarProductos();
+        } else {
+            productosVenta.push(prod);
+            renderTablaProductos();
+        }
     }
 
 
@@ -346,12 +493,14 @@ if (!window.ventasJsLoaded) {
 
     function renderTablaProductos() {
         let html = "";
-        let total = 0;
+        let runningTotal = 0;
+
+        console.log("Renderizando tabla. Productos en lista:", productosVenta.length);
 
         productosVenta.forEach((p, i) => {
-            let subtotal = (p.cantidad * p.precio_unitario) - p.descuento;
+            let subtotal = (parseFloat(p.cantidad) * parseFloat(p.precio_unitario)) - parseFloat(p.descuento || 0);
             p.subtotal = subtotal;
-            total += subtotal;
+            runningTotal += subtotal;
 
             html += `
                 <tr>
@@ -359,7 +508,7 @@ if (!window.ventasJsLoaded) {
                     <td>${p.nombre_producto}</td>
                     <td>${p.stock}</td>
                     <td><input type="number" class="form-control cant-prod" data-index="${i}" value="${p.cantidad}"></td>
-                    <td><input type="number" class="form-control precio-prod" data-index="${i}" value="${p.precio_unitario}"></td>
+                    <td><input type="number" class="form-control precio-prod" data-index="${i}" value="${p.precio_unitario}" readonly></td>
                     <td><input type="number" class="form-control desc-prod" data-index="${i}" value="${p.descuento}"></td>
                     <td>S/ ${subtotal.toFixed(2)}</td>
                     <td><button class="btn btn-danger btn-sm btn-eliminar-producto" data-index="${i}"><i class="fas fa-trash"></i></button></td>
@@ -367,36 +516,115 @@ if (!window.ventasJsLoaded) {
             `;
         });
 
+        const formaPago = document.getElementById("venta-forma").value;
+        const interesesEl = document.getElementById("venta-intereses");
+        const aplicarIntereses = interesesEl ? interesesEl.value : 'NO';
+        
+        let markup = 0;
+        if (formaPago === "CREDITO" && aplicarIntereses === "SI") {
+            markup = runningTotal * 0.10;
+        }
 
+        const finalTotal = runningTotal + markup;
+        const subtotalBase = finalTotal / 1.18;
+        const igv = finalTotal - subtotalBase;
 
-        document.querySelector("#tabla-productos tbody").innerHTML = html;
-        document.getElementById("venta-total").innerText = total.toFixed(2);
+        // Actualizar cuerpo de tabla
+        const tbody = document.querySelector("#tabla-productos tbody");
+        if (tbody) tbody.innerHTML = html;
+        
+        // Actualizar resumen de totales
+        let calculationHtml = `
+            <div class="text-right text-muted mb-2" style="font-size: 0.9rem; line-height: 1.5;">
+                Subtotal: S/ ${subtotalBase.toFixed(2)}<br>
+                IGV (18%): S/ ${igv.toFixed(2)}<br>
+                ${markup > 0 ? `Recargo Crédito (10%): S/ ${markup.toFixed(2)}<br>` : ''}
+            </div>
+            <h3 class="font-weight-bold text-success mb-0">Total a Pagar: S/ <span id="venta-total">${finalTotal.toFixed(2)}</span></h3>
+        `;
+        
+        const totalContainer = document.getElementById("total-container");
+        if (totalContainer) {
+            totalContainer.innerHTML = calculationHtml;
+        }
 
+        // Sincronizar cuotas si es crédito
+        if (formaPago === "CREDITO") {
+            generarCuotas(finalTotal);
+        }
+
+        // Re-vincular eventos de inputs
         document.querySelectorAll(".cant-prod, .precio-prod, .desc-prod").forEach(input => {
             input.addEventListener("input", () => {
                 const i = input.dataset.index;
-                productosVenta[i].cantidad = parseFloat(document.querySelector(`.cant-prod[data-index="${i}"]`).value) || 1;
+                let nuevaCant = parseFloat(document.querySelector(`.cant-prod[data-index="${i}"]`).value) || 0;
+                
+                if (nuevaCant > productosVenta[i].stock) {
+                    toast("Stock insuficiente (Max: " + productosVenta[i].stock + ")", "warning");
+                    nuevaCant = productosVenta[i].stock;
+                    document.querySelector(`.cant-prod[data-index="${i}"]`).value = nuevaCant;
+                }
+
+                productosVenta[i].cantidad = nuevaCant;
                 productosVenta[i].precio_unitario = parseFloat(document.querySelector(`.precio-prod[data-index="${i}"]`).value) || 0;
                 productosVenta[i].descuento = parseFloat(document.querySelector(`.desc-prod[data-index="${i}"]`).value) || 0;
                 renderTablaProductos();
             });
         });
-
-        generarCuotas();
     }
 
 
 
-    function guardarVenta() {
-        
-        const idCliente = document.getElementById("venta-id-cliente").value;
-        if (!idCliente) {
-            toast("Busque un cliente", "warning");
+    async function guardarVenta() {
+        let idCliente = document.getElementById("venta-id-cliente").value;
+        const dniRuc = document.getElementById("venta-dni").value.trim();
+        const nombre = document.getElementById("venta-nombre").value.trim();
+        const sectionNuevo = document.getElementById("section-nuevo-cliente");
+
+        // Si no hay id_cliente pero hay datos de nuevo cliente, lo creamos primero
+        if (idCliente === "" && sectionNuevo.style.display !== "none" && dniRuc && nombre) {
+            try {
+                const dataCliente = new FormData();
+                dataCliente.append("documento", dniRuc);
+                dataCliente.append("nombre", nombre);
+                dataCliente.append("direccion", document.getElementById("venta-nuevo-direccion").value);
+                dataCliente.append("telefono", document.getElementById("venta-nuevo-telefono").value);
+                dataCliente.append("correo", document.getElementById("venta-nuevo-correo").value);
+                dataCliente.append("_csrf", document.querySelector('input[name="_csrf"]')?.value || '');
+
+                const respC = await fetch("admin.php?page=ventas&action=crearClienteAuto", {
+                    method: "POST",
+                    body: dataCliente
+                });
+                const jsonC = await respC.json();
+                if (jsonC.id) {
+                    idCliente = jsonC.id;
+                    document.getElementById("venta-id-cliente").value = idCliente;
+                } else {
+                    toast("No se pudo registrar al cliente automáticamente", "error");
+                    return;
+                }
+            } catch (err) {
+                toast("Error al registrar cliente", "error");
+                return;
+            }
+        }
+
+        if (idCliente === "") {
+            toast("Seleccione un cliente o use 'Venta sin cliente'", "warning");
             return;
         }
 
         const formaPago = document.getElementById("venta-forma").value;
         const total = parseFloat(document.getElementById("venta-total").innerText) || 0;
+
+        if (formaPago === "CREDITO") {
+            const fechaInicio = document.getElementById("venta-fecha-inicio").value;
+            if (!fechaInicio) {
+                toast("Debe seleccionar la fecha de la primera cuota", "warning");
+                return;
+            }
+        }
         const pagoInicial = parseFloat(document.getElementById("venta-pago-inicial").value) || 0;
         const deuda = total - pagoInicial;
 
@@ -404,12 +632,16 @@ if (!window.ventasJsLoaded) {
         let cuotas = [];
 
         if (formaPago === "CREDITO") {
-
             let filas = document.querySelectorAll("#tabla-cuotas tbody tr");
 
             if (filas.length === 0) {
                 generarCuotas();
                 filas = document.querySelectorAll("#tabla-cuotas tbody tr");
+            }
+
+            if (filas.length === 0) {
+                toast("Debe generar las cuotas para una venta al crédito", "warning");
+                return;
             }
 
             filas.forEach((tr, i) => {
@@ -466,72 +698,278 @@ if (!window.ventasJsLoaded) {
             });
     }
 
+    async function verCuotasVenta(id) {
+        document.getElementById("cuotas-id-venta").value = id;
+        fetch(`admin.php?page=ventas&action=detalle&id=${id}`)
+            .then(r => r.json())
+            .then(json => {
+                const tbody = document.getElementById("tabla-cuotas-body");
+                tbody.innerHTML = "";
+                let encontroPendiente = false;
+                json.cuotas.forEach(c => {
+                    const pagado = parseFloat(c.monto_pagado || 0);
+                    const total = parseFloat(c.monto_cuota || 0);
+                    const saldo = total - pagado;
+                    
+                    let btnPagar = '-';
+                    if (c.estado === 'PENDIENTE') {
+                        if (!encontroPendiente) {
+                            btnPagar = `<button class="btn btn-sm btn-success btn-pagar-cuota" data-id="${c.id_cuota}"><i class="fas fa-check"></i> Pagar</button>`;
+                            encontroPendiente = true;
+                        } else {
+                            btnPagar = `<button class="btn btn-sm btn-secondary" disabled style="opacity:0.6; cursor:not-allowed;" title="Debe pagar la cuota anterior primero"><i class="fas fa-lock"></i> Bloqueado</button>`;
+                        }
+                    }
+                    
+                    const isPagada = (c.estado === 'PAGADO' || c.estado === 'PAGADA');
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${c.numero_cuota}</td>
+                            <td>${c.fecha_programada}</td>
+                            <td>S/ ${total.toFixed(2)}</td>
+                            <td class="text-success">S/ ${pagado.toFixed(2)}</td>
+                            <td class="text-danger">S/ ${saldo.toFixed(2)}</td>
+                            <td><span class="badge badge-${isPagada ? 'success' : 'warning'}">${c.estado}</span></td>
+                            <td>${btnPagar}</td>
+                        </tr>
+                    `;
+                });
+                $("#modal-cuotas").modal("show");
+            });
+    }
+
+    $(document).on("click", ".btn-pagar-cuota", function() {
+        const idCuota = $(this).data("id");
+        const token = document.querySelector('input[name="_csrf"]')?.value || '';
+
+        Swal.fire({
+            title: '¿Confirmar Pago?',
+            text: "Se registrará el pago de esta cuota.",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, pagar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const data = new FormData();
+                data.append("id_cuota", idCuota);
+                data.append("_csrf", token);
+
+                fetch("admin.php?page=ventas&action=pagarCuota", {
+                    method: "POST",
+                    body: data
+                })
+                .then(r => r.json())
+                .then(json => {
+                    if (json.exito) {
+                        toast("Pago realizado", "success");
+                        verCuotasVenta(document.getElementById("cuotas-id-venta").value);
+                        // No cerramos el modal para que pueda pagar más
+                    } else {
+                        toast(json.mensaje || "Error al pagar", "error");
+                    }
+                });
+            }
+        });
+    });
+
+    async function cargarEdicionVenta(id) {
+        modoEdicion = true;
+        fetch(`admin.php?page=ventas&action=obtenerVenta&id=${id}`)
+            .then(r => r.json())
+            .then(json => {
+                document.getElementById("edit-id-venta").value = id;
+                document.getElementById("edit-cliente").value = json.venta.cliente;
+                document.getElementById("edit-vendedor").value = json.venta.vendedor;
+                document.getElementById("edit-forma").value = json.venta.forma_pago;
+                document.getElementById("edit-comprobante").value = json.venta.tipo_comprobante;
+                document.getElementById("edit-nro-doc").value = json.venta.nro_documento;
+                document.getElementById("edit-pago-inicial").value = json.venta.pago_inicial;
+                document.getElementById("edit-total").innerText = parseFloat(json.venta.total).toFixed(2);
+                
+                productosEditar = json.detalle.map(d => ({
+                    id_producto: d.id_producto,
+                    nombre_producto: d.nombre_producto,
+                    cantidad: d.cantidad,
+                    precio_unitario: d.precio_unitario,
+                    descuento: d.descuento,
+                    subtotal: d.subtotal,
+                    stock: d.stock
+                }));
+                
+                renderTablaEditarProductos();
+                $("#modal-editar-venta").modal("show");
+            });
+    }
+
+    function renderTablaEditarProductos() {
+        let html = "";
+        let total = 0;
+        productosEditar.forEach((p, i) => {
+            let sub = (p.cantidad * p.precio_unitario) - p.descuento;
+            total += sub;
+            html += `
+                <tr>
+                    <td class="text-left">${p.nombre_producto}</td>
+                    <td><input type="number" class="form-control edit-cant" data-index="${i}" value="${p.cantidad}"></td>
+                    <td><input type="number" class="form-control edit-prec" data-index="${i}" value="${p.precio_unitario}" readonly></td>
+                    <td><input type="number" class="form-control edit-desc" data-index="${i}" value="${p.descuento}"></td>
+                    <td>S/ ${sub.toFixed(2)}</td>
+                    <td><button class="btn btn-danger btn-sm btn-del-edit" data-index="${i}"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            `;
+        });
+        document.querySelector("#tabla-editar-productos tbody").innerHTML = html;
+        document.getElementById("edit-total").innerText = total.toFixed(2);
+    }
+
+    $(document).on("input", ".edit-cant, .edit-prec, .edit-desc", function() {
+        const i = $(this).data("index");
+        const row = $(this).closest("tr");
+        let nuevaCant = parseFloat(row.find(".edit-cant").val()) || 0;
+        
+        // Validar stock si tenemos la info
+        if (productosEditar[i].stock && nuevaCant > productosEditar[i].stock) {
+            toast("Stock insuficiente", "warning");
+            nuevaCant = productosEditar[i].stock;
+            row.find(".edit-cant").val(nuevaCant);
+        }
+
+        productosEditar[i].cantidad = nuevaCant;
+        productosEditar[i].precio_unitario = parseFloat(row.find(".edit-prec").val()) || 0;
+        productosEditar[i].descuento = parseFloat(row.find(".edit-desc").val()) || 0;
+        renderTablaEditarProductos();
+    });
+
+    $(document).on("click", ".btn-del-edit", function() {
+        const i = $(this).data("index");
+        productosEditar.splice(i, 1);
+        renderTablaEditarProductos();
+    });
+
     function verDetalleVenta(id) {
         fetch(`admin.php?page=ventas&action=detalle&id=${id}`)
             .then(r => r.json())
             .then(json => {
                 let html = `
-                    <h6><strong>Cliente:</strong> ${json.venta.cliente}</h6>
-                    <h6><strong>Vendedor:</strong> ${json.venta.vendedor}</h6>
-                    <h6><strong>Documento:</strong> ${json.venta.nro_documento}</h6>
-                    <h6><strong>Fecha:</strong> ${json.venta.fecha}</h6>
-                    <h6><strong>Pago Inicial:</strong> S/ ${parseFloat(json.venta.pago_inicial).toFixed(2)}</h6>
-                    <h6><strong>Deuda Total:</strong> S/ ${parseFloat(json.venta.deuda_total).toFixed(2)}</h6>
+                    <div class="row mb-4">
+                        <div class="col-6">
+                            <h6 class="text-muted mb-1">Cliente</h6>
+                            <p class="font-weight-bold mb-0">${json.venta.cliente}</p>
+                        </div>
+                        <div class="col-6 text-right">
+                            <h6 class="text-muted mb-1">Documento</h6>
+                            <p class="font-weight-bold mb-0">${json.venta.nro_documento}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-6">
+                            <h6 class="text-muted mb-1">Vendedor</h6>
+                            <p class="font-weight-bold mb-0">${json.venta.vendedor}</p>
+                        </div>
+                        <div class="col-6 text-right">
+                            <h6 class="text-muted mb-1">Fecha</h6>
+                            <p class="font-weight-bold mb-0">${json.venta.fecha}</p>
+                        </div>
+                    </div>
                     <hr>
-                    <h6><strong>Productos</strong></h6>
-                    <table class="table">
-                        <thead><tr>
-                            <th>Producto</th>
-                            <th>Cant</th>
-                            <th>Precio</th>
-                            <th>Subtotal</th>
-                        </tr></thead>
-                        <tbody>
+                    <h6 class="font-weight-bold mb-3">Productos</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th class="text-center">Cant</th>
+                                    <th class="text-right">Precio</th>
+                                    <th class="text-right">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
                 `;
 
                 json.detalle.forEach(p => {
                     html += `
                         <tr>
                             <td>${p.nombre_producto}</td>
-                            <td>${p.cantidad}</td>
-                            <td>${p.precio_unitario}</td>
-                            <td>${p.subtotal}</td>
+                            <td class="text-center">${p.cantidad}</td>
+                            <td class="text-right">S/ ${parseFloat(p.precio_unitario).toFixed(2)}</td>
+                            <td class="text-right font-weight-bold">S/ ${parseFloat(p.subtotal).toFixed(2)}</td>
                         </tr>
                     `;
                 });
 
                 html += `
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
+                    </div>
                     <hr>
-                    <h6><strong>Cuotas</strong></h6>
-                    <table class="table">
-                        <thead><tr>
-                            <th>#</th>
-                            <th>Fecha</th>
-                            <th>Monto</th>
-                            <th>Estado</th>
-                        </tr></thead>
-                        <tbody>
+                    <div class="row">
+                        <div class="col-8 text-right"><h6 class="text-muted">Total:</h6></div>
+                        <div class="col-4 text-right"><h5 class="font-weight-bold text-success">S/ ${parseFloat(json.venta.total).toFixed(2)}</h5></div>
+                    </div>
                 `;
 
-                json.cuotas.forEach(c => {
+                if (json.cuotas && json.cuotas.length > 0) {
                     html += `
-                        <tr>
-                            <td>${c.numero_cuota}</td>
-                            <td>${c.fecha_programada}</td>
-                            <td>${c.monto_cuota}</td>
-                            <td>${c.estado}</td>
-                        </tr>
+                        <hr>
+                        <h6 class="font-weight-bold mb-3">Resumen de Cuotas</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm text-center">
+                                <thead class="bg-light text-muted" style="font-size: 0.8rem;">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Fecha</th>
+                                        <th>Monto</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
                     `;
-                });
+                    json.cuotas.forEach(c => {
+                        html += `
+                            <tr>
+                                <td>${c.numero_cuota}</td>
+                                <td>${c.fecha_programada}</td>
+                                <td>S/ ${parseFloat(c.monto_cuota).toFixed(2)}</td>
+                                <td><span class="badge badge-${c.estado === 'PAGADO' ? 'success' : 'warning'}" style="font-size: 0.7rem;">${c.estado}</span></td>
+                            </tr>
+                        `;
+                    });
+                    html += `</tbody></table></div>`;
+                }
 
-                html += `</tbody></table>`;
                 document.getElementById("detalle-body").innerHTML = html;
                 $("#modal-detalle").modal("show");
             });
     }
 
+    $(document).on("click", "#btn-guardar-edicion", function() {
+        const idVenta = document.getElementById("edit-id-venta").value;
+        const total = parseFloat(document.getElementById("edit-total").innerText) || 0;
+        const token = document.querySelector('input[name="_csrf"]')?.value || '';
+
+        const data = new FormData();
+        data.append("id_venta", idVenta);
+        data.append("total", total);
+        data.append("productos", JSON.stringify(productosEditar));
+        data.append("_csrf", token);
+
+        fetch("admin.php?page=ventas&action=guardarEdicion", {
+            method: "POST",
+            body: data
+        })
+        .then(r => r.json())
+        .then(json => {
+            if (json.exito) {
+                toast("Venta actualizada", "success");
+                $("#modal-editar-venta").modal("hide");
+                AbrirPagina("ventas");
+            } else {
+                toast(json.mensaje || "Error al actualizar", "error");
+            }
+        });
+    });
 
     document.addEventListener("click", function (e) {
     if (e.target.closest("#btn-guardar-venta")) {

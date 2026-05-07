@@ -10,6 +10,7 @@ require_once __DIR__ . '/../models/OpcionModel.php';
 $controller = new PerfilController();
 $opcionModel = new OpcionModel();
 $tokenCsrf = asegurarTokenCsrf();
+$idPerfil = $_SESSION['id_perfil'] ?? 0;
 
 // Ajax Handlers (se mantienen iguales para soportar la lógica)
 if (isset($_GET['action']) && $_GET['action'] === 'obtener') {
@@ -76,9 +77,11 @@ $todasLasOpciones = $opcionModel->obtenerTodas();
                         <?php endif; unset($_SESSION['alerta_perfil']); ?>
                     <?php endif; ?>
 
+                    <?php if ($idPerfil == 1): ?>
                     <button class="btn btn-primary btn-block mb-4 shadow-sm py-2" style="border-radius: 8px; font-weight: 600;" onclick="prepararNuevoPerfil()">
                         <i class="fas fa-plus mr-1"></i> Crear Nuevo Rol
                     </button>
+                    <?php endif; ?>
 
                     <div class="input-group shadow-sm mb-3" style="border-radius: 8px; overflow: hidden;">
                         <div class="input-group-prepend">
@@ -106,22 +109,23 @@ $todasLasOpciones = $opcionModel->obtenerTodas();
                                         <h6 class="mb-0 font-weight-bold text-dark"><?= $nombre ?></h6>
                                         <small class="text-muted">ID: #<?= $id ?></small>
                                     </div>
-                                    
-                                    <div class="d-flex align-items-center" style="gap: 5px;">
+                                                                        <div class="d-flex align-items-center" style="gap: 5px;">
                                         <?php if ($estado == 1): ?>
                                             <span class="badge badge-success mr-2" style="background: #e8f5e9; color: #43a047;">ACTIVO</span>
                                         <?php elseif ($estado == 0): ?>
                                             <span class="badge badge-danger mr-2" style="background: #ffebee; color: #e53935;">INACTIVO</span>
                                         <?php endif; ?>
 
-                                        <?php if ($estado == 0): ?>
-                                            <button class="btn btn-sm text-success p-1 btn-accion" onclick="event.stopPropagation(); PerfilCambiarEstado(<?= $id ?>, <?= $estado ?>)" title="Activar"><i class="fas fa-check-circle fa-lg"></i></button>
-                                        <?php elseif ($estado == 1): ?>
-                                            <button class="btn btn-sm text-secondary p-1 btn-accion" onclick="event.stopPropagation(); PerfilCambiarEstado(<?= $id ?>, <?= $estado ?>)" title="Desactivar"><i class="fas fa-ban fa-lg"></i></button>
-                                        <?php endif; ?>
-                                        
-                                        <?php if ($estado != 2): ?>
-                                            <button class="btn btn-sm text-danger p-1 btn-accion" onclick="event.stopPropagation(); PerfilEliminar(<?= $id ?>)" title="Eliminar"><i class="fas fa-trash fa-lg"></i></button>
+                                        <?php if ($idPerfil == 1): // Solo Admin puede ver botones de acción ?>
+                                            <?php if ($estado == 0): ?>
+                                                <button class="btn btn-sm text-success p-1 btn-accion" onclick="event.stopPropagation(); PerfilCambiarEstado(<?= $id ?>, <?= $estado ?>)" title="Activar"><i class="fas fa-check-circle fa-lg"></i></button>
+                                            <?php elseif ($estado == 1): ?>
+                                                <button class="btn btn-sm text-secondary p-1 btn-accion" onclick="event.stopPropagation(); PerfilCambiarEstado(<?= $id ?>, <?= $estado ?>)" title="Desactivar"><i class="fas fa-ban fa-lg"></i></button>
+                                            <?php endif; ?>
+                                            
+                                            <?php if ($estado != 2): ?>
+                                                <button class="btn btn-sm text-danger p-1 btn-accion" onclick="event.stopPropagation(); PerfilEliminar(<?= $id ?>)" title="Eliminar"><i class="fas fa-trash fa-lg"></i></button>
+                                            <?php endif; ?>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -162,8 +166,8 @@ $todasLasOpciones = $opcionModel->obtenerTodas();
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="font-weight-bold text-dark m-0"><i class="fas fa-key text-info mr-2"></i>Asignar Permisos</h5>
                             <div>
-                                <button type="button" class="btn btn-sm btn-light rounded-lg font-weight-bold text-muted shadow-sm" onclick="seleccionarTodosPermisos(true)">Todos</button>
-                                <button type="button" class="btn btn-sm btn-light rounded-lg font-weight-bold text-muted shadow-sm ml-1" onclick="seleccionarTodosPermisos(false)">Ninguno</button>
+                                <button type="button" class="btn btn-sm btn-light rounded-lg font-weight-bold text-muted shadow-sm" onclick="seleccionarTodosPermisos(true)" <?= ($idPerfil != 1) ? 'disabled' : '' ?>>Todos</button>
+                                <button type="button" class="btn btn-sm btn-light rounded-lg font-weight-bold text-muted shadow-sm ml-1" onclick="seleccionarTodosPermisos(false)" <?= ($idPerfil != 1) ? 'disabled' : '' ?>>Ninguno</button>
                             </div>
                         </div>
 
@@ -179,7 +183,7 @@ $todasLasOpciones = $opcionModel->obtenerTodas();
                                         <tr>
                                             <td class="px-4 py-3 border-bottom border-top-0">
                                                 <label class="d-flex align-items-center m-0" style="gap:12px; cursor:pointer;">
-                                                    <input type="checkbox" name="opciones_seleccionadas[]" value="<?= $op['id_opcion'] ?>" class="permiso-checkbox" style="width: 18px; height: 18px; cursor:pointer; accent-color: #1e88e5;"> 
+                                                    <input type="checkbox" name="opciones_seleccionadas[]" value="<?= $op['id_opcion'] ?>" class="permiso-checkbox" <?= ($idPerfil != 1) ? 'disabled' : '' ?> style="width: 18px; height: 18px; cursor:<?= ($idPerfil == 1) ? 'pointer' : 'default' ?>; accent-color: #1e88e5;"> 
                                                     <span class="font-weight-bold" style="color: #475569;"><?= htmlspecialchars($op['nombre']) ?></span>
                                                 </label>
                                             </td>
@@ -189,11 +193,17 @@ $todasLasOpciones = $opcionModel->obtenerTodas();
                             </table>
                         </div>
 
+                        <?php if ($idPerfil == 1): ?>
                         <div class="d-flex justify-content-end mt-4 pt-3 border-top">
                             <button type="submit" class="btn btn-primary px-5 py-2 shadow-sm" style="border-radius: 8px; font-weight: 600;">
                                 <i class="fas fa-save mr-2"></i> Guardar Rol y Permisos
                             </button>
                         </div>
+                        <?php else: ?>
+                        <div class="alert alert-info mt-4">
+                            <i class="fas fa-info-circle mr-2"></i> Solo los administradores pueden modificar los permisos de los roles.
+                        </div>
+                        <?php endif; ?>
                     </form>
                 </div>
             </div>

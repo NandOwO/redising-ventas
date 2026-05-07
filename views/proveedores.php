@@ -167,8 +167,15 @@ $proveedores = $model->obtenerTodos();
                         <div class="col-md-4">
                             <label class="text-muted font-weight-bold" style="font-size: 0.9rem;">RUC <span
                                     class="text-danger">*</span></label>
-                            <input type="text" id="ruc" name="ruc" maxlength="11" class="form-control bg-light border-0"
-                                required style="border-radius: 8px; padding: 12px 15px;">
+                            <div class="input-group">
+                                <input type="text" id="ruc" name="ruc" maxlength="11" class="form-control bg-light border-0"
+                                    required style="border-radius: 8px 0 0 8px; padding: 12px 15px;">
+                                <div class="input-group-append">
+                                    <button type="button" id="btn-buscar-ruc-prov" class="btn btn-primary" style="border-radius: 0 8px 8px 0;">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -221,5 +228,39 @@ $proveedores = $model->obtenerTodos();
             if (fila.innerText.includes("No hay proveedores")) return;
             fila.style.display = fila.innerText.toLowerCase().includes(filtro) ? "" : "none";
         });
+    });
+
+    // Buscar RUC
+    document.getElementById("btn-buscar-ruc-prov")?.addEventListener("click", async function() {
+        const ruc = document.getElementById("ruc").value.trim();
+        if (ruc.length !== 11) {
+            Swal.fire("Aviso", "El RUC debe tener 11 dígitos", "warning");
+            return;
+        }
+
+        const btn = this;
+        const icon = btn.querySelector("i");
+        icon.classList.replace("fa-search", "fa-spinner");
+        icon.classList.add("fa-spin");
+        btn.disabled = true;
+
+        try {
+            const resp = await fetch(`views/clientes.php?action=buscarDocumento&documento=${ruc}`);
+            const json = await resp.json();
+
+            if (json.exito) {
+                document.getElementById("nombre_proveedor").value = json.nombre || "";
+                document.getElementById("direccion").value = json.direccion || "";
+                Swal.fire("Encontrado", "Datos recuperados de SUNAT", "success");
+            } else {
+                Swal.fire("No encontrado", "No se hallaron datos para este RUC", "info");
+            }
+        } catch (e) {
+            Swal.fire("Error", "Ocurrió un error al consultar el RUC", "error");
+        } finally {
+            icon.classList.remove("fa-spin");
+            icon.classList.replace("fa-spinner", "fa-search");
+            btn.disabled = false;
+        }
     });
 </script>
